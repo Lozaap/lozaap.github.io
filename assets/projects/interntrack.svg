@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title description">
+<title id="title">InternTrack application workflow</title>
+<desc id="description">Concept illustration of students tracking applications and deadlines while coordinators view progress, with Flask and SQLite at the centre.</desc>
+<defs>
+ <pattern id="grid" width="45" height="45" patternUnits="userSpaceOnUse"><path d="M45 0H0V45" fill="none" stroke="#38463f" stroke-opacity=".35" stroke-width="1"/></pattern>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#14221c"/><stop offset="1" stop-color="#0f1613"/></linearGradient>
+ <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto-start-reverse"><path d="M1 1L11 6 1 11Z" fill="#c6a253"/></marker>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/><rect width="1600" height="900" fill="url(#grid)"/>
+<g font-family="Arial, Helvetica, sans-serif">
+ <text x="84" y="106" fill="#f0b43c" font-size="29" font-weight="700" letter-spacing="5">ACADEMIC PROJECT   /   2026</text>
+ <text x="80" y="194" fill="#ece8dc" font-size="82" font-weight="700" letter-spacing="-2">InternTrack</text>
+ <text x="84" y="252" fill="#9eaba2" font-size="34">Internship applications, deadlines &amp; progress</text>
+ <rect x="84" y="328" width="590" height="354" rx="26" fill="#18251e" stroke="#445a4d" stroke-width="3"/>
+ <rect x="108" y="352" width="542" height="70" rx="12" fill="#2b3f32"/>
+ <circle cx="142" cy="387" r="13" fill="#f0b43c"/>
+ <text x="172" y="399" fill="#ece8dc" font-size="31" font-weight="700">Student dashboard</text>
+ <g fill="#ece8dc" font-size="30">
+  <rect x="118" y="449" width="24" height="24" rx="5" fill="#f0b43c"/><path d="M123 460l6 7 11-14" fill="none" stroke="#14221c" stroke-width="3"/>
+  <text x="165" y="473">Track applications</text>
+  <rect x="118" y="512" width="24" height="24" rx="5" fill="#f0b43c"/><path d="M123 523l6 7 11-14" fill="none" stroke="#14221c" stroke-width="3"/>
+  <text x="165" y="536">Schedule interviews</text>
+  <rect x="118" y="575" width="24" height="24" rx="5" fill="#f0b43c"/><path d="M123 586l6 7 11-14" fill="none" stroke="#14221c" stroke-width="3"/>
+  <text x="165" y="599">Deadline reminders</text>
+ </g>
+ <rect x="926" y="328" width="590" height="354" rx="26" fill="#18251e" stroke="#445a4d" stroke-width="3"/>
+ <rect x="950" y="352" width="542" height="70" rx="12" fill="#2b3f32"/>
+ <circle cx="984" cy="387" r="13" fill="#a5beaa"/>
+ <text x="1014" y="399" fill="#ece8dc" font-size="31" font-weight="700">Coordinator view</text>
+ <g font-size="30">
+  <text x="970" y="473" fill="#ece8dc">Student progress</text>
+  <rect x="970" y="505" width="420" height="18" rx="8" fill="#34453b"/>
+  <rect x="970" y="505" width="310" height="18" rx="8" fill="#a5beaa"/>
+  <rect x="970" y="555" width="420" height="18" rx="8" fill="#34453b"/>
+  <rect x="970" y="555" width="210" height="18" rx="8" fill="#a5beaa"/>
+  <text x="970" y="625" fill="#9eaba2" font-size="24">Illustrative progress, not real data</text>
+ </g>
+ <g stroke="#c6a253" stroke-width="4" fill="none">
+  <path d="M674 506H924" marker-end="url(#arrow)" stroke-dasharray="10 10"/>
+  <path d="M800 506V713" />
+ </g>
+ <rect x="420" y="708" width="760" height="94" rx="17" fill="#2c392f" stroke="#768677" stroke-width="2"/>
+ <text x="800" y="768" fill="#ece8dc" font-size="35" font-weight="600" text-anchor="middle" letter-spacing="1">Flask  /  Python  /  SQLite</text>
+ <text x="84" y="855" fill="#9eaba2" font-size="24">WORKFLOW ILLUSTRATION  ·  NOT AN APPLICATION SCREENSHOT</text>
+</g>
+</svg>

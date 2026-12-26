@@ -60,11 +60,11 @@
     const contactText = document.querySelector('[data-contact-text]');
     if (contactText) {
       if (email && linkedin) {
-        contactText.textContent = 'Email is the fastest way to reach me. You can also find me on LinkedIn, and all my code is on GitHub.';
+        contactText.textContent = 'Email is the fastest way to reach me. You can also find me on LinkedIn, and my public code is on GitHub.';
       } else if (email) {
-        contactText.textContent = 'Email is the fastest way to reach me, and all my code is on GitHub.';
+        contactText.textContent = 'Email is the fastest way to reach me, and my public code is on GitHub.';
       } else if (linkedin) {
-        contactText.textContent = 'LinkedIn is the best way to reach me, and all my code is on GitHub.';
+        contactText.textContent = 'LinkedIn is the best way to reach me, and my public code is on GitHub.';
       }
     }
 

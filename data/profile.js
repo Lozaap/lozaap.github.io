@@ -12,6 +12,6 @@
 
 window.PROFILE = {
   email: "",
-  linkedin: "",
-  university: ""
+  linkedin: "https://www.linkedin.com/in/miguel-lozano-017a61434/",
+  university: "University of Zaragoza"
 };
