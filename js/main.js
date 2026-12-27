@@ -16,7 +16,6 @@
   highlightCurrentSection();
   setupCopyButtons();
   setYear();
-  showLocalTime();
   setupDungeon();
 
 
@@ -200,21 +199,6 @@
     addEventListener('scroll', highlight, {passive:true});
     addEventListener('resize', highlight);
     highlight();
-  }
-
-  function showLocalTime() {
-    const el = document.querySelector('[data-time]');
-    if (!el) return;
-    const clock = new Intl.DateTimeFormat('en-GB', {
-      timeZone:'Europe/Vilnius', hour:'2-digit', minute:'2-digit'
-    });
-    function tick() {
-      const now = new Date();
-      el.dateTime = now.toISOString();
-      el.textContent = clock.format(now);
-    }
-    tick();
-    setInterval(tick, 15000);
   }
 
   // Keep the game out of the reading and tab order until requested.

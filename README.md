@@ -1,6 +1,6 @@
 # Portfolio of Miguel Lozano Pinilla
 
-Fourth-year Computer Engineering student looking for a software engineering internship in Vilnius, from January to June 2027.
+Fourth-year Computer Engineering student looking for a software engineering internship from January to June 2027.
 
 **Live site:** https://lozaap.github.io
 
@@ -16,7 +16,7 @@ Plain HTML, CSS and JavaScript, with no build step for the portfolio. The option
 ├── data/projects.js    The projects, as a list of objects
 ├── js/main.js          Builds the project cards and handles navigation
 ├── js/dungeon.js       Crypt Run: playable mini-dungeon
-├── js/vilnius.js       Static Vilnius panorama and crescent moon
+├── js/coast.js         Pixel art of an imaginary coast at dusk
 ├── js/lumen.js         A small constellation effect on the same canvas
 ├── heirloom/           Original Java game launcher, JAR and MIT license
 └── assets/             Icons, link-preview image and project images
@@ -26,11 +26,11 @@ Plain HTML, CSS and JavaScript, with no build step for the portfolio. The option
 
 From the Heirloom project, choose **Mini game** to open Crypt Run. It’s a three-floor roguelike inspired by [Heirloom](https://github.com/Lozaap/OOP-Heilroom). Collect a key, battle turn-based enemies, find healing potions and deliberately descend the stairs. Defeat the Crypt Keeper on the final floor to escape. Keyboard and touch controls are supported. Rooms are connected by corridors, and a seeded random generator (mulberry32) makes a layout reproducible.
 
-### The sky over Vilnius
+### A sky you can draw in
 
-The city and the stars share one canvas. The artwork is still at rest. Only the small stretch of sky next to the moon responds. Linger over a cluster or tap to reveal a constellation. Bring two together, or tap again with both visible, to form a ringed planet. The first pair is a nod to summers in Sitges and the cat on the riverbank in Vilnius.
+The lighthouse, the water and the stars share one canvas. The boat is a nod to summers spent in Sitges. The sky stays still until you touch it. Tap to place a star or drag to trace a line of stars. Move individual points to refine the shape. Join the ends to close a constellation and begin another one. Touch the moon to let them drift away.
 
-Pointer coordinates are mapped to the original 900 × 310 artwork, so the active area follows the skyline on narrow screens. Passive events leave scrolling, selections and links alone. Only the sky patch is redrawn. With reduced motion enabled, taps switch between still drawings.
+The drawing uses the same coordinates as the 900 × 310 landscape. Only the sky is redrawn during a gesture and as it settles. Vertical scrolling and pinch zoom remain available. Reduced motion skips the transitions.
 
 ### The original Heirloom
 

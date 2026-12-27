@@ -12,7 +12,7 @@
   -->
 
   <title>Miguel Lozano Pinilla | Computer Engineering Student</title>
-  <meta name="description" content="Fourth-year Computer Engineering student looking for a software engineering internship in Vilnius, from January to June 2027.">
+  <meta name="description" content="Miguel Lozano Pinilla, a fourth-year Computer Engineering student from Spain. Explore my Java game, internship tracker and WordPress plugin.">
   <meta name="author" content="Miguel Lozano Pinilla">
   <link rel="canonical" href="https://lozaap.github.io/">
   <meta name="theme-color" content="#0a0d19">
@@ -22,24 +22,24 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://lozaap.github.io/">
   <meta property="og:title" content="Miguel Lozano Pinilla | Computer Engineering Student">
-  <meta property="og:description" content="Looking for a software engineering internship in Vilnius, from January to June 2027.">
-  <meta property="og:image" content="https://lozaap.github.io/assets/og-image.png">
+  <meta property="og:description" content="A dungeon crawler, an internship tracker and a website for an off-road club. Here’s what I built and how it works.">
+  <meta property="og:image" content="https://lozaap.github.io/assets/og-image.png?v=tide">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Miguel Lozano Pinilla, Computer Engineering Student, looking for internships in Vilnius">
+  <meta property="og:image:alt" content="Miguel Lozano Pinilla, Computer Engineering student. A pixel art lighthouse overlooks a bay at dusk.">
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="assets/hood.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/star.png">
 
   <link rel="preload" as="font" href="assets/fonts/dm-sans-700.woff" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=neris">
+  <link rel="stylesheet" href="css/styles.css?v=tide">
 
   <script src="data/profile.js" defer></script>
-  <script src="data/projects.js?v=neris" defer></script>
-  <script src="js/main.js?v=vilnius" defer></script>
-  <script src="js/vilnius.js" defer></script>
-  <script src="js/lumen.js?v=neris" defer></script>
+  <script src="data/projects.js?v=tide" defer></script>
+  <script src="js/main.js?v=tide" defer></script>
+  <script src="js/coast.js?v=tide" defer></script>
+  <script src="js/lumen.js?v=tide" defer></script>
   <script src="js/dungeon.js" defer></script>
 
   <script type="application/ld+json">
@@ -68,7 +68,6 @@
     <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
     <symbol id="icon-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
     <symbol id="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
-    <symbol id="icon-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
     <symbol id="icon-play" viewBox="0 0 20 20" fill="currentColor"><path d="M5 3.8q0-1.6 1.5-.8L17 9q1.5 1 0 2L6.5 17q-1.5.8-1.5-.8Z"/></symbol>
   </svg>
 
@@ -92,7 +91,7 @@
   <main id="main">
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="night" aria-hidden="true">
-        <canvas class="panorama" width="900" height="310" data-vilnius></canvas>
+        <canvas class="panorama" width="900" height="310" data-coast></canvas>
       </div>
       <div class="container hero__inner">
         <div class="intro">
@@ -108,14 +107,13 @@
               </g>
             </svg>
           </span></h1>
-          <p class="hero__pitch">I’m a Computer Engineering student from Spain, spending my Erasmus year in Vilnius. I like making games almost as much as playing them.</p>
+          <p class="hero__pitch">I’m a Computer Engineering student from Spain. I build web apps and I like making games almost as much as playing them.</p>
           <div class="actions">
             <a class="button button--primary" href="#projects">My projects <svg class="icon down" aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
             <a class="social" aria-label="GitHub" href="https://github.com/Lozaap" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#icon-github"></use></svg>GitHub</a>
             <a class="social" aria-label="LinkedIn" href="#contact" target="_blank" rel="noopener noreferrer" data-profile="linkedin" hidden><svg class="icon" aria-hidden="true"><use href="#icon-linkedin"></use></svg>LinkedIn</a>
           </div>
         </div>
-        <p class="location"><svg class="icon" aria-hidden="true"><use href="#icon-pin"></use></svg>Vilnius <time data-time></time></p>
       </div>
     </section>
 
@@ -130,7 +128,7 @@
     <section class="container section about" id="about" aria-labelledby="about-title">
       <div class="prose">
         <h2 id="about-title">A little about me</h2>
-        <p>I’ve spent summers working in water sports and at a marina in Sitges, Spain. I study<span data-profile="university" hidden> at the <span data-profile="university-name"></span></span> and I’m spending my fourth year at Vilniaus Kolegija in Lithuania.</p>
+        <p>I’ve spent a few summers working in water sports and at a marina in Sitges. That’s where the little sailboat on this page comes from. I study<span data-profile="university" hidden> at the <span data-profile="university-name"></span></span> and I’m spending my fourth year on Erasmus.</p>
         <p>Games got me interested in testing. If I change how a monster moves, can the player still reach the stairs? In Heirloom, I separated the game rules from the graphics so I can run 41 unit tests without opening a game window.</p>
       </div>
       <dl class="facts">
@@ -143,7 +141,7 @@
     <section class="container section contact" id="contact" aria-labelledby="contact-title">
       <div>
         <h2 id="contact-title">Get in touch</h2>
-        <p>I’m looking for a software development or QA internship in Vilnius. I’m here until 30 June 2027 and I’m open to short placements alongside my classes.</p>
+        <p>I’m looking for a software development or QA internship between January and June 2027. I’m open to short placements alongside my classes.</p>
       </div>
       <div>
         <div class="actions">

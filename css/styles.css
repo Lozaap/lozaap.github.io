@@ -138,7 +138,7 @@ button { color:inherit; cursor:pointer }
   -webkit-backdrop-filter:blur(16px);
   backdrop-filter:blur(16px);
 }
-.site-header__inner, .site-header nav, .brand, .nav, .nav a, .social, .text-link, .actions, .location {
+.site-header__inner, .site-header nav, .brand, .nav, .nav a, .social, .text-link, .actions {
   display:flex;
   align-items:center;
 }
@@ -219,7 +219,7 @@ button { color:inherit; cursor:pointer }
 .social .icon { width:1.14rem; height:1.14rem }
 
 /* The introduction and the illustration share one background. */
-.hero { position:relative; isolation:isolate }
+.hero { position:relative; isolation:isolate; touch-action:pan-y pinch-zoom }
 .night { position:absolute; inset:calc(-1 * var(--header-h)) 0 0; overflow:hidden; pointer-events:none; z-index:-1 }
 .panorama {
   position:absolute;
@@ -273,9 +273,6 @@ button { color:inherit; cursor:pointer }
 }
 .hero__pitch { max-width:min(26.5em,43vw); color:#ced1e0; font-size:clamp(1.05rem,1.43vw,1.33rem); line-height:1.6; letter-spacing:-.014em; text-wrap:pretty }
 .hero .actions { margin-top:1.85rem }
-.location { position:absolute; bottom:.9rem; right:0; gap:.43rem; color:#bfc3d6; font-size:.8rem; font-variant-numeric:tabular-nums }
-.location svg { color:var(--amber) }
-.location time:not(:empty)::before { content:"·"; margin-right:.45rem }
 
 /* Work */
 .section { padding-block:clamp(3.4rem,6vw,5.5rem); border-top:1px solid var(--lichen) }
@@ -571,7 +568,6 @@ dialog::backdrop { background:#03050dcc; backdrop-filter:blur(8px) }
   .hero__pitch { max-width:28em; font-size:clamp(1rem,3.8vw,1.13rem) }
   .intro .actions { margin-top:1.5rem; gap:.65rem 1.22rem }
   .hero .actions .button { padding:.75rem 1rem }
-  .location { font-size:.75rem; bottom:0 }
   .about, .contact { grid-template-columns:1fr; gap:1.75rem }
   .work h2 { margin-bottom:1.55rem }
   .site-header__surname { display:none }
