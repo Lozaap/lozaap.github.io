@@ -1,13 +1,7 @@
 /*
- * dungeon.js: the little roguelike in the hero.
- *
- * Every visit generates a new dungeon: rooms joined by corridors, a few piles
- * of gold and the stairs down. The @ is you. Move with the arrow keys (or
- * WASD, or hjkl like the classic roguelikes), or click a tile to walk there.
- * Taking the stairs (>) generates the next level.
- *
- * To remove it, delete this file, its <script> tag in index.html and the
- * <figure class="dungeon"> block.
+ * Crypt Run: a small original browser mini-game inspired by Heirloom.
+ * It is not the full Java game. Explore, collect keys, fight turn-based
+ * monsters and use the stairs deliberately. Three floors make a short run.
  */
 (function () {
   'use strict';
@@ -19,6 +13,8 @@
   const svg = root.querySelector('[data-dungeon-map]');
   const hud = root.querySelector('[data-dungeon-hud]');
   const newButton = root.querySelector('[data-dungeon-new]');
+  const log = root.querySelector('[data-dungeon-log]');
+  const actionButton = root.querySelector('[data-dungeon-action]');
   if (!screen || !svg) return;
 
   // Optional attributes on the <figure>: data-cols, data-rows, data-seed,
@@ -35,7 +31,8 @@
   const WALL = 2;
   const GOLD = '$';
   const STAIRS = '>';
-  const GLYPH = { wall: '#', floor: '·', gold: '$', stairs: '&gt;' };
+  const KEY = 'k', POTION = '+', MAX_HP = 16, FINAL_FLOOR = 3;
+  const GLYPH = { wall:'#', floor:'·', gold:'$', stairs:'&gt;', locked:'&gt;', key:'k', potion:'+', enemy:'g', boss:'B' };
   const DIRECTIONS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const KEYS = {
     ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
@@ -49,11 +46,15 @@
   let seed = Number(root.dataset.seed) || randomSeed();
   let depth = 1;
   let gold = 0;
+  let hp = MAX_HP;
+  let hasKey = false;
+  let turn = 0;
+  let ended = false;
   let level = null;      // { grid, items, player }
   let tiles = [];        // the <text> of each cell, by index
   let playerNode = null;
   let torchNode = null;
-  let walkTimer = null;
+
 
   svg.setAttribute('viewBox', '0 0 ' + COLS * TILE_W + ' ' + ROWS * TILE_H);
   svg.style.aspectRatio = COLS * TILE_W + ' / ' + ROWS * TILE_H;
@@ -62,32 +63,43 @@
 
   screen.addEventListener('keydown', function (event) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'Enter' || event.key === '>') { event.preventDefault(); descend(); return; }
+    if (event.key === ' ') { event.preventDefault(); waitTurn(); return; }
     const move = KEYS[event.key.length === 1 ? event.key.toLowerCase() : event.key];
     if (!move) return;
     event.preventDefault();
-    stopWalking();
     step(move[0], move[1]);
   });
 
   screen.addEventListener('click', function (event) {
+    screen.focus({preventScroll:true});
     const matrix = svg.getScreenCTM();
     if (!matrix) return;
     const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
-    walkTo(Math.floor(point.x / TILE_W), Math.floor(point.y / TILE_H));
+    const tx = Math.floor(point.x / TILE_W), ty = Math.floor(point.y / TILE_H);
+    const dx = tx-level.player.x, dy=ty-level.player.y;
+    if (Math.abs(dx)+Math.abs(dy) === 1) step(dx,dy);
+    else if (dx===0 && dy===0 && onStairs()) descend();
+    else if (!ended) say('Choose an adjacent tile, or use the arrow controls.');
   });
 
-  if (newButton) {
-    newButton.addEventListener('click', function () {
-      seed = randomSeed();
-      buildLevel();
+  const buttons = {up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+  root.querySelectorAll('[data-move]').forEach(function(button){
+    button.addEventListener('click', function(){
+      const d=buttons[button.dataset.move]; if(d) step(d[0],d[1]);
     });
-  }
-
+  });
+  if (actionButton) actionButton.addEventListener('click',descend);
+  if (newButton) newButton.addEventListener('click', function () {
+    seed=randomSeed();depth=1;gold=0;hp=MAX_HP;ended=false;turn=0;buildLevel();
+    say('New run. Find the key, fight monsters and reach the stairs.');
+    screen.focus({preventScroll:true});
+  });
 
   /* Level --------------------------------------------------------------- */
 
   function buildLevel() {
-    stopWalking();
+    hasKey = false;
     level = generate(mulberry32(seed + depth * 7919));
     render();
     updateHud();
@@ -123,21 +135,37 @@
         if (grid[i] === ROCK && touchesFloor(grid, i % COLS, Math.floor(i / COLS))) grid[i] = WALL;
       }
 
-      const items = new Map();
-      const player = randomCell(rooms[0], rand);
-      const stairs = randomCell(rooms[rooms.length - 1], rand);
-      if (stairs.x !== player.x || stairs.y !== player.y) items.set(stairs.y * COLS + stairs.x, STAIRS);
+      const items = new Map(), enemies = [];
+      const player = randomCell(rooms[0],rand);
+      const stairs = randomCell(rooms[rooms.length-1],rand);
+      const startIndex = player.y*COLS+player.x;
+      items.set(stairs.y*COLS+stairs.x,STAIRS);
 
-      const piles = int(3, 4);
-      for (let placed = 0, guard = 0; placed < piles && guard < 200; guard++) {
-        const cell = randomCell(rooms[int(0, rooms.length - 1)], rand);
-        const index = cell.y * COLS + cell.x;
-        if (items.has(index) || (cell.x === player.x && cell.y === player.y)) continue;
-        items.set(index, GOLD);
-        placed++;
+      function placeItem(kind, roomList) {
+        for(let guard=0;guard<400;guard++) {
+          const cell=randomCell(roomList[int(0,roomList.length-1)],rand), index=cell.y*COLS+cell.x;
+          if(index===startIndex || items.has(index)) continue;
+          items.set(index,kind);return;
+        }
       }
-
-      return { grid: grid, items: items, player: player };
+      const middle=rooms.slice(1,-1);
+      const keyRooms=middle.length?middle:rooms.slice(1);
+      placeItem(KEY,keyRooms);
+      for(let i=0;i<4;i++)placeItem(GOLD,rooms);
+      for(let i=0;i<2;i++)placeItem(POTION,rooms);
+      const count=depth===1?2:3;
+      for(let i=0;i<count+(depth===FINAL_FLOOR?1:0);i++){
+        const boss=i===count;
+        const choices=boss?[rooms[rooms.length-1]]:rooms.slice(1);
+        for(let guard=0;guard<400;guard++){
+          const cell=randomCell(choices[int(0,choices.length-1)],rand);
+          const index=cell.y*COLS+cell.x;
+          if(items.has(index)||index===startIndex||enemies.some(e=>e.x===cell.x&&e.y===cell.y)||Math.abs(cell.x-player.x)+Math.abs(cell.y-player.y)<5)continue;
+          enemies.push({x:cell.x,y:cell.y,hp:boss?8:3,boss:boss});
+          break;
+        }
+      }
+      return { grid: grid, items: items, player: player, enemies: enemies, seen:new Set() };
     }
   }
 
@@ -208,7 +236,7 @@
       const x = i % COLS;
       const y = Math.floor(i / COLS);
       const item = level.items.get(i);
-      const kind = item === GOLD ? 'gold' : item === STAIRS ? 'stairs' : grid[i] === WALL ? 'wall' : 'floor';
+      const kind = itemKind(i);
       out.push(
         '<text class="tile tile--' + kind + '" data-i="' + i + '" x="' + centreX(x) + '" y="' + baselineY(y) +
         '" style="--d:' + Math.max(dist[i], 0) + '">' + GLYPH[kind] + '</text>'
@@ -243,96 +271,92 @@
     torchNode.setAttribute('cx', px);
     torchNode.setAttribute('cy', py);
 
-    // Tiles get dimmer the further they are from the torch.
+    // Keep explored rooms in view, but don't reveal unseen monsters.
     tiles.forEach(function (node, i) {
-      const x = i % COLS;
-      const y = Math.floor(i / COLS);
-      const d = Math.hypot(centreX(x) - px, y * TILE_H + TILE_H / 2 - py);
-      const light = Math.max(0, 1 - d / (TORCH * 1.7));
-      node.style.fillOpacity = (0.3 + 0.7 * light).toFixed(2);
+      const x = i % COLS, y = Math.floor(i / COLS);
+      const d = Math.hypot(x-p.x,y-p.y);
+      if (d<=4.2) level.seen.add(i);
+      const kind=itemKind(i);
+      const visible=d<=4.2;
+      const hiddenEnemy=(kind==='enemy'||kind==='boss')&&!visible;
+      const shown=hiddenEnemy?'floor':kind;
+      node.setAttribute('class','tile tile--'+shown);
+      node.textContent=shown==='stairs'||shown==='locked'?'>':GLYPH[shown];
+      node.style.fillOpacity = !level.seen.has(i) ? '0.18' : visible ? Math.max(.58,1-d/8).toFixed(2) : '.48';
     });
+  }
+  function itemKind(i) {
+    const x=i%COLS,y=Math.floor(i/COLS);
+    const enemy=level.enemies.find(e=>e.x===x&&e.y===y);
+    if(enemy)return enemy.boss?'boss':'enemy';
+    const item=level.items.get(i);
+    return item===GOLD?'gold':item===KEY?'key':item===POTION?'potion':
+      item===STAIRS?(hasKey?'stairs':'locked'):level.grid[i]===WALL?'wall':'floor';
   }
 
   function centreX(x) { return x * TILE_W + TILE_W / 2; }
   function baselineY(y) { return y * TILE_H + BASELINE; }
 
   function updateHud() {
-    if (hud) hud.innerHTML = '<span>Depth <b>' + depth + '</b></span><span>Gold <b>' + gold + '</b></span>';
-  }
-
-
-  /* Moving --------------------------------------------------------------- */
-
-  // Returns 'blocked', 'moved' or 'descended'.
-  function step(dx, dy) {
-    const p = level.player;
-    const nx = p.x + dx;
-    const ny = p.y + dy;
-    if (!isFloor(nx, ny)) return 'blocked';
-    p.x = nx;
-    p.y = ny;
-    placePlayer();
-    return pickUp(ny * COLS + nx);
-  }
-
-  function pickUp(index) {
-    const item = level.items.get(index);
-    if (item === GOLD) {
-      level.items.delete(index);
-      gold += 5 + Math.floor(Math.random() * 21);
-      tiles[index].textContent = GLYPH.floor;
-      tiles[index].setAttribute('class', 'tile tile--floor');
-      updateHud();
-    } else if (item === STAIRS) {
-      depth += 1;
-      buildLevel();
-      return 'descended';
+    if(hud)hud.innerHTML='<span>Floor <b>'+depth+'/'+FINAL_FLOOR+'</b></span><span>HP <b>'+hp+'/'+MAX_HP+'</b></span><span>Gold <b>'+gold+'</b></span><span>Key <b>'+(hasKey?'✓':'–')+'</b></span>';
+    if(actionButton){
+      actionButton.disabled=ended||!onStairs()||!hasKey||level.enemies.some(e=>e.boss);
+      actionButton.textContent=depth===FINAL_FLOOR?'Escape ↵':'Descend ↵';
     }
-    return 'moved';
+  }
+  function say(message) { if(log)log.textContent=message; }
+  function onStairs() { return level.items.get(level.player.y*COLS+level.player.x)===STAIRS; }
+  function descend() {
+    if(ended)return;
+    if(!onStairs()){say('Find the stairs marked >.');return;}
+    if(!hasKey){say('The stairs are locked. Find the key k.');return;}
+    if(level.enemies.some(e=>e.boss)){say('Defeat the Crypt Keeper first.');return;}
+    if(depth===FINAL_FLOOR){ended=true;say('VICTORY! You escaped the crypt with '+gold+' gold. Start a new run to play again.');updateHud();return;}
+    depth++;hp=Math.min(MAX_HP,hp+3);buildLevel();
+    say(depth===FINAL_FLOOR?'Final floor. Defeat the Crypt Keeper B and find the key.':'Floor '+depth+'. Your health recovered by up to 3 HP. Find the key again.');
   }
 
-  function walkTo(tx, ty) {
-    const target = nearestFloor(tx, ty);
-    if (!target) return;
-    const path = findPath(level.player, target);
-    stopWalking();
-    if (!path.length) return;
-
-    let n = 0;
-    const tick = function () {
-      const next = path[n++];
-      const result = step(next.x - level.player.x, next.y - level.player.y);
-      if (result !== 'moved' || n >= path.length) {
-        walkTimer = null;
-        return;
-      }
-      walkTimer = setTimeout(tick, animate ? 45 : 0);
-    };
-    tick();
-  }
-
-  function stopWalking() {
-    clearTimeout(walkTimer);
-    walkTimer = null;
-  }
-
-  function nearestFloor(tx, ty) {
-    for (let r = 0; r <= 3; r++) {
-      let best = null;
-      let bestDistance = Infinity;
-      for (let y = ty - r; y <= ty + r; y++) {
-        for (let x = tx - r; x <= tx + r; x++) {
-          if (!isFloor(x, y)) continue;
-          const d = Math.abs(x - tx) + Math.abs(y - ty);
-          if (d < bestDistance) {
-            best = { x: x, y: y };
-            bestDistance = d;
-          }
-        }
-      }
-      if (best) return best;
+  /* Turn-based movement and combat --------------------------------------- */
+  function step(dx,dy) {
+    if(ended)return;
+    const p=level.player,nx=p.x+dx,ny=p.y+dy;
+    if(!isFloor(nx,ny)){say('A wall blocks your way.');return;}
+    const enemy=level.enemies.find(e=>e.x===nx&&e.y===ny);
+    let message='';
+    if(enemy){
+      enemy.hp-=2;
+      if(enemy.hp<=0){
+        level.enemies=level.enemies.filter(e=>e!==enemy);
+        gold+=enemy.boss?30:6;
+        message=enemy.boss?'Crypt Keeper defeated! Find the key and escape.':'Monster defeated. +6 gold.';
+      }else message=(enemy.boss?'Crypt Keeper':'Monster')+' hit. '+enemy.hp+' HP remaining.';
+    }else{
+      p.x=nx;p.y=ny;
+      const i=ny*COLS+nx,item=level.items.get(i);
+      if(item===GOLD){level.items.delete(i);gold+=5;message='+5 gold.';}
+      if(item===KEY){level.items.delete(i);hasKey=true;message='Key found. The stairs are unlocked.';}
+      if(item===POTION){level.items.delete(i);const heal=Math.min(MAX_HP-hp,6);hp+=heal;message='Potion: +'+heal+' HP.';}
+      if(item===STAIRS)message=!hasKey?'Locked stairs. Find the key k.':level.enemies.some(e=>e.boss)?'Defeat the Crypt Keeper first.':'Stairs unlocked. Press Enter or Descend.';
     }
-    return null;
+    finishTurn(message);
+  }
+  function waitTurn(){if(!ended)finishTurn('You wait.');}
+  function finishTurn(message) {
+    const p=level.player;
+    turn++;
+    let damage=0;
+    for(const enemy of level.enemies){
+      const distance=Math.abs(enemy.x-p.x)+Math.abs(enemy.y-p.y);
+      if(distance===1){damage+=enemy.boss?2:1;continue;}
+      if(distance>6||turn%2===0)continue;
+      const path=findPath(enemy,p), next=path[0];
+      if(!next||(next.x===p.x&&next.y===p.y)||level.enemies.some(e=>e!==enemy&&e.x===next.x&&e.y===next.y))continue;
+      enemy.x=next.x;enemy.y=next.y;
+    }
+    if(damage){hp=Math.max(0,hp-damage);message+=(message?' ':'')+'You take '+damage+' damage.';}
+    if(hp===0){ended=true;message='GAME OVER. You reached floor '+depth+' with '+gold+' gold. Start a new run.';}
+    if(message)say(message);
+    placePlayer();updateHud();
   }
 
   // Breadth-first search over floor tiles: the shortest walk between two cells.

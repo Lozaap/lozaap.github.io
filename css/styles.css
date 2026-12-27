@@ -459,6 +459,25 @@ code {
 }
 
 
+/* Crypt Run: responsive controls and status (the regular portfolio stays unchanged). */
+.dungeon__heading{display:flex;justify-content:space-between;align-items:center;color:var(--amber);font:700 .82rem var(--font-mono);letter-spacing:.1em}
+.dungeon__heading span{color:var(--sage);font-size:.72rem;letter-spacing:.04em}
+.dungeon__hud{flex-wrap:wrap;gap:.5rem}
+.dungeon__stats{flex-wrap:wrap;gap:.45rem 1rem}
+.dungeon__message{min-height:2.4em;color:var(--birch);border-left:2px solid var(--amber);padding-left:.7rem;font-family:var(--font-mono)}
+.dungeon__controls{display:flex;flex-wrap:wrap;gap:.35rem}
+.dungeon__controls button{min-width:2.5rem;min-height:2.5rem;border:1px solid var(--lichen);border-radius:8px;color:var(--birch);background:var(--moss);cursor:pointer;font:700 1rem var(--font-mono)}
+.dungeon__controls button:last-child{padding-inline:.65rem}
+.dungeon__controls button:disabled{opacity:.42;cursor:default}
+.dungeon__controls button:not(:disabled):hover{border-color:var(--amber)}
+.dungeon__play{justify-self:start}
+.tile--enemy{fill:#df8176;font-weight:700}
+.tile--boss{fill:#dd96e5;font-weight:700;font-size:19px}
+.tile--key{fill:#f4d45e;font-weight:700}
+.tile--potion{fill:#80d2be;font-weight:700}
+.tile--locked{fill:#a0a49f;font-weight:700}
+@media (max-width:40rem){.dungeon__controls button{min-width:2.9rem;min-height:2.9rem}}
+
 /* 8. Sections ------------------------------------------------------------
    Each section reads like a line of a CV: its name in a narrow column on the
    left, the content on the right. On phones they stack. */
@@ -851,3 +870,33 @@ a.project__media:hover {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Lumen Field — opt-in, scoped to its own canvas, never intercepts portfolio links. */
+.dungeon__extras{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.lumen-toggle{display:inline-flex;align-items:center;gap:.45rem;padding:.45rem .7rem;border:1px solid transparent;border-radius:var(--radius-control);background:transparent;color:var(--sage);font-size:var(--text-sm);cursor:pointer}
+.lumen-toggle:hover,.lumen-toggle[aria-expanded="true"]{color:#c6efd8;border-color:#416253}
+.lumen-spark{color:#a7e8ba;text-shadow:0 0 11px #74eaae;font-size:1.13em}
+.lumen-section{padding:0 0 var(--space-section);scroll-margin-top:1rem}
+.lumen{padding:clamp(1rem,3vw,2rem);border:1px solid #354e40;border-radius:18px;background:linear-gradient(140deg,#17251e,#101913);box-shadow:0 14px 45px #060e0a40}
+.lumen__head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:1.25rem}
+.lumen__head>div{min-width:0}
+.lumen__eyebrow{font:700 .72rem var(--font-mono);letter-spacing:.1em;color:#9bccae;margin-bottom:.5rem}
+.lumen h2{color:#e9f4e9;font-size:clamp(1.7rem,4vw,2.7rem);line-height:1.08;letter-spacing:-.03em}
+.lumen h2 span{color:#a7e8ba}
+.lumen__intro{color:var(--sage);font-size:var(--text-sm);margin-top:.55rem;max-width:65ch}
+.lumen__stage{position:relative;overflow:hidden;border:1px solid #334b3d;border-radius:12px;background:#08150f;isolation:isolate}
+.lumen__canvas{display:block;width:100%;height:clamp(280px,38vw,460px);cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.lumen__canvas:active{cursor:grabbing}
+.lumen__corner{position:absolute;inset:12px 14px auto;display:flex;justify-content:space-between;align-items:center;color:#8ab39a;font:700 .64rem var(--font-mono);letter-spacing:.08em;opacity:.72;pointer-events:none}
+.lumen__corner--bottom{inset:auto 14px 12px}
+.lumen__bar{display:flex;flex-wrap:wrap;gap:.65rem 1rem;align-items:center;justify-content:space-between;margin-top:1rem}
+.lumen__stats{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;color:#97b5a2;font-size:var(--text-sm);font-variant-numeric:tabular-nums}
+.lumen__stats b{font-size:1.1em;color:#e6ffe9}
+.lumen__buttons{display:flex;flex-wrap:wrap;gap:.45rem}
+.lumen button,.lumen-toggle{touch-action:manipulation}
+.lumen__buttons button:disabled{opacity:.42;cursor:default}
+.lumen__help{color:var(--sage);font-size:var(--text-sm);margin-top:1rem;max-width:90ch}
+.lumen__help strong{color:#ccebd5}
+.lumen__status{color:#a7e8ba;font:400 .82rem var(--font-mono);margin-top:.55rem;min-height:1.6em}
+@media(max-width:40rem){.lumen__head{gap:.65rem}.lumen__eyebrow{font-size:.64rem}.lumen__head .button{padding-inline:.65rem}.lumen__canvas{height:310px}.lumen__buttons button{min-height:44px}.lumen__corner{font-size:.58rem}}

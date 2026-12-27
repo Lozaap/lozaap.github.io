@@ -54,6 +54,7 @@ window.PROJECTS = [
     image: "assets/projects/heirloom.webp",
     imageAlt: "Heirloom in play: a pixel-art dungeon where the hero fights a skeleton, next to the stats and inventory panel",
     links: [
+      { label: "Play original Heirloom", url: "heirloom/index.html" },
       { label: "Source code", url: "https://github.com/Lozaap/OOP-Heilroom" }
     ],
     featured: true

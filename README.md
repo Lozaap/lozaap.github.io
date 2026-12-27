@@ -6,7 +6,7 @@ Fourth-year Computer Engineering student looking for a software engineering inte
 
 ## How it's built
 
-Plain HTML, CSS and JavaScript. No framework, no dependencies and no build step: what is in this repository is exactly what the browser loads, one stylesheet and a few small scripts. It is hosted for free on GitHub Pages.
+Plain HTML, CSS and JavaScript, with no build step for the portfolio. The optional full Java game uses the CheerpJ browser runtime, loaded only when requested. The site is hosted on GitHub Pages.
 
 ```
 ├── index.html          Page structure and text: hero, projects, about, contact
@@ -15,13 +15,23 @@ Plain HTML, CSS and JavaScript. No framework, no dependencies and no build step:
 ├── data/profile.js     Contact details: email, LinkedIn, university
 ├── data/projects.js    The projects, as a list of objects
 ├── js/main.js          Builds the project cards from the data; small interactions
-├── js/dungeon.js       The little roguelike in the hero
+├── js/dungeon.js       Crypt Run: playable mini-dungeon
+├── js/lumen.js         Lumen Field: opt-in firefly physics
+├── heirloom/           Original Java game launcher, JAR and MIT license
 └── assets/             Icons, link-preview image and project images
 ```
 
-### The dungeon in the hero
+### Crypt Run
 
-A small procedural generator, written for this site as a nod to [Heirloom](https://github.com/Lozaap/OOP-Heilroom), my roguelike in Java. It places non-overlapping rooms, joins them left to right with L-shaped corridors and walls in every floor tile. A breadth-first search finds the shortest walk when you click a tile, and also drives the reveal animation, which spreads outwards from the `@`. A seeded random generator (mulberry32) makes any layout reproducible.
+A small procedural three-floor roguelike inspired by [Heirloom](https://github.com/Lozaap/OOP-Heilroom). Collect a key, battle turn-based enemies, find healing potions and deliberately descend the stairs. Defeat the Crypt Keeper on the final floor to escape. Keyboard and touch controls are supported. Rooms are connected by corridors, and a seeded random generator (mulberry32) makes a layout reproducible.
+
+### Lumen Field
+
+An optional canvas experiment: hold and sweep to collect glowing fireflies, release to form an orb, drag or flick orbs into each other and merge them into orbiting constellations. It uses pointer capture only within its canvas, bounded physics objects and reduced-motion support. Closing it or scrolling it off-screen pauses the animation. The portfolio remains usable without activating it.
+
+### The original Heirloom
+
+The [game page](heirloom/index.html) loads the original Java 21/Swing JAR from public source commit [3afb28f](https://github.com/Lozaap/OOP-Heilroom/commit/3afb28f5902d9c7ad5bea5bc6a9757777ca808c0). Select Start to load the CheerpJ 5.0 runtime, or download the JAR and run `java -jar heirloom.jar` with Java 21 or later. The original source and MIT license are preserved.
 
 ## Add a project
 
@@ -38,6 +48,13 @@ Open `index.html` in a browser, or serve the folder:
 ```bash
 python3 -m http.server 8000
 # then visit http://localhost:8000
+```
+
+For the original Java game in the browser, use a server that supports byte-range requests (GitHub Pages does):
+
+```bash
+npx --yes http-server . -p 8080
+# then visit http://localhost:8080/heirloom/
 ```
 
 ## Credits

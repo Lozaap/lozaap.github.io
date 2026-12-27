@@ -42,6 +42,7 @@
   <script src="data/projects.js" defer></script>
   <script src="js/main.js" defer></script>
   <script src="js/dungeon.js" defer></script>
+  <script src="js/lumen.js" defer></script>
 
   <script type="application/ld+json">
   {
@@ -113,22 +114,60 @@
           </div>
         </div>
 
-        <!-- The little roguelike. To remove it, delete this <figure> and js/dungeon.js -->
+        <!-- The playable mini-dungeon. The original Java game has its own page. -->
         <figure class="dungeon" data-dungeon>
+          <div class="dungeon__heading"><strong>CRYPT RUN</strong><span>MINI HEIRLOOM</span></div>
           <div class="dungeon__screen" data-dungeon-screen tabindex="0" role="application"
                aria-label="Mini dungeon game" aria-describedby="dungeon-help">
             <svg class="dungeon__map" data-dungeon-map aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"></svg>
           </div>
           <figcaption class="dungeon__caption">
-            <p id="dungeon-help">A nod to Heirloom, the roguelike I wrote in Java: a new dungeon on every visit. Click a tile or use the arrow keys to move the <code>@</code>, and take the <code>&gt;</code> to go deeper.</p>
             <div class="dungeon__hud">
-              <p class="dungeon__stats" data-dungeon-hud aria-live="polite">
-                <span>Depth <b>1</b></span><span>Gold <b>0</b></span>
-              </p>
-              <button class="dungeon__new" type="button" data-dungeon-new>New map</button>
+              <p class="dungeon__stats" data-dungeon-hud aria-live="polite"><span>Floor <b>1/3</b></span><span>HP <b>16/16</b></span><span>Gold <b>0</b></span></p>
+              <button class="dungeon__new" type="button" data-dungeon-new>New run</button>
+            </div>
+            <p class="dungeon__message" data-dungeon-log role="status">Find the key and survive the crypt.</p>
+            <div class="dungeon__controls" aria-label="Touch controls">
+              <button type="button" data-move="up" aria-label="Move up">↑</button>
+              <button type="button" data-move="left" aria-label="Move left">←</button>
+              <button type="button" data-move="down" aria-label="Move down">↓</button>
+              <button type="button" data-move="right" aria-label="Move right">→</button>
+              <button type="button" data-dungeon-action disabled>Descend ↵</button>
+            </div>
+            <p id="dungeon-help">Move with WASD, arrows, or tap a neighbouring tile. Walk into monsters to attack. Collect the key <code>k</code> and stand on stairs <code>&gt;</code>, then press Enter. Potions <code>+</code> restore health.</p>
+            <div class="dungeon__extras">
+              <a class="button button--small dungeon__play" href="heirloom/index.html">Play the original Heirloom →</a>
+              <button type="button" class="lumen-toggle" aria-expanded="false" aria-controls="lumen-field" data-lumen-toggle><span aria-hidden="true" class="lumen-spark">✦</span> Catch the lights</button>
             </div>
           </figcaption>
         </figure>
+      </div>
+    </section>
+
+    <!-- Optional, self-contained interactive playground. No page-wide pointer capture. -->
+    <section class="lumen-section" id="lumen-field" data-lumen hidden aria-labelledby="lumen-title">
+      <div class="container">
+        <div class="lumen">
+          <div class="lumen__head">
+            <div><p class="lumen__eyebrow"><span aria-hidden="true">✦</span> SMALL EXPERIMENT / 02</p><h2 id="lumen-title">Lumen Field<span>.</span></h2><p class="lumen__intro">An interactive pocket of light. Collect the fireflies, shape them into orbs, and build your own constellations.</p></div>
+            <button type="button" class="button button--small" data-lumen-close aria-label="Close Lumen Field">Close <span aria-hidden="true">×</span></button>
+          </div>
+          <div class="lumen__stage">
+            <canvas class="lumen__canvas" data-lumen-canvas tabindex="0" aria-label="Interactive firefly field" aria-describedby="lumen-help"></canvas>
+            <div class="lumen__corner" aria-hidden="true"><span>LIVE FIELD</span><span>✦</span></div>
+            <div class="lumen__corner lumen__corner--bottom" aria-hidden="true"><span>CONSERVE THE LIGHT</span><span>02 / LUMEN</span></div>
+          </div>
+          <div class="lumen__bar">
+            <p class="lumen__stats" data-lumen-stats><span><b>0</b> orbs</span><span><b>0</b> constellations</span><span><b>0</b> lights gathered</span></p>
+            <div class="lumen__buttons" aria-label="Alternative controls">
+              <button type="button" class="button button--small" data-lumen-gather>Gather light</button>
+              <button type="button" class="button button--small" data-lumen-merge disabled>Merge pair</button>
+              <button type="button" class="button button--small" data-lumen-reset>Clear field</button>
+            </div>
+          </div>
+          <p id="lumen-help" class="lumen__help"><strong>Hold and sweep</strong> through the fireflies, then release to create an orb. Drag an orb to move it, flick to launch it, or collide two orbs to create a living constellation. You can also use the buttons.</p>
+          <p class="lumen__status" data-lumen-status role="status" aria-live="polite">A quiet field, waiting for you.</p>
+        </div>
       </div>
     </section>
 
