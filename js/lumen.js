@@ -1,317 +1,483 @@
 /*
- * Lumen Field — an optional firefly physics playground.
- * Pointer capture stays inside the canvas. No libraries, surveillance, or
- * page-wide handlers. The animation stops when the field is closed or hidden.
+ * The night sky over Vilnius. Distances are CSS pixels, time is in seconds.
+ * The canvases are transparent to input. No document-wide gesture handlers,
+ * pointer capture, or scroll cancellation.
  */
-(function () {
+(() => {
   'use strict';
-  const root=document.querySelector('[data-lumen]');
-  const toggle=document.querySelector('[data-lumen-toggle]');
-  if(!root||!toggle)return;
-  const canvas=root.querySelector('[data-lumen-canvas]');
-  const ctx=canvas.getContext('2d',{alpha:false});
-  if(!ctx)return;
-  const close=root.querySelector('[data-lumen-close]'), reset=root.querySelector('[data-lumen-reset]');
-  const gather=root.querySelector('[data-lumen-gather]'), merge=root.querySelector('[data-lumen-merge]');
-  const status=root.querySelector('[data-lumen-status]'), stats=root.querySelector('[data-lumen-stats]');
-  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
-  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
-  const rand=(a,b)=>a+Math.random()*(b-a);
-  const TAU=Math.PI*2;
-  const colours=['#a6efb8','#d1f6b6','#80e6c6','#a2d4f0'];
-  let W=1,H=1,dpr=1,active=false,visible=true,frame=0,last=0;
-  let motes=[],orbs=[],bursts=[],captured=0,total=0,nextId=0,drag=null,clock=0,refill=0;
-  const MAX_MOTES=42,MAX_ORBS=12, MAX_BURSTS=8;
-  const radius=o=>12+Math.min(16,Math.sqrt(o.mass)*3);
-  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const sky = document.querySelector('[data-sky]');
+  const land = document.querySelector('[data-vilnius]');
+  const hero = sky && sky.closest('.hero');
+  const ctx = sky && sky.getContext('2d');
+  if (!ctx || !hero || !land) return;
 
-  function announce(s){status.textContent=s;}
-  function counters(){
-    const n=orbs.filter(o=>o.rank>1).length;
-    stats.innerHTML='<span><b>'+orbs.length+'</b> '+(orbs.length===1?'orb':'orbs')+'</span><span><b>'+n+'</b> '+(n===1?'constellation':'constellations')+'</span><span><b>'+total+'</b> '+(total===1?'light':'lights')+' gathered</span>';
-    root.dataset.orbs=String(orbs.length);
-    root.dataset.constellations=String(n);
-    root.dataset.collected=String(total);
-    merge.disabled=orbs.length<2;
-  }
-  function newMote(x,y){
-    return {x:x??rand(20,Math.max(21,W-20)),y:y??rand(30,Math.max(31,H-30)),
-      vx:rand(-.36,.36),vy:rand(-.32,.32),r:rand(1.2,2.9),phase:rand(0,TAU),color:colours[Math.floor(rand(0,colours.length))]};
-  }
-  function seed(){
-    motes=[];orbs=[];bursts=[];total=0;captured=0;drag=null;refill=0;clock=0;nextId=0;
-    for(let i=0;i<MAX_MOTES;i++)motes.push(newMote());
-    counters();announce('A quiet field, waiting for you.');draw();
-  }
-  function size(){
-    if(!active)return;
-    const rect=canvas.getBoundingClientRect();
-    const nw=Math.max(1,rect.width),nh=Math.max(1,rect.height),oldW=W,oldH=H;
-    dpr=Math.min(window.devicePixelRatio||1,2);
-    W=nw;H=nh;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    if(oldW>1&&oldH>1){
-      for(const q of [...motes,...orbs,...bursts]){q.x=q.x*W/oldW;q.y=q.y*H/oldH;}
-      for(const o of orbs)o.trail=[];
-      draw();
-    }else seed();
-  }
-  function start(){
-    if(active)return;
-    active=true;root.hidden=false;toggle.setAttribute('aria-expanded','true');
-    toggle.lastChild.textContent=' Hide the lights';
-    size();last=0;schedule();
-    root.scrollIntoView({block:'start',behavior:motion.matches?'auto':'smooth'});
-  }
-  function stop(){
-    if(!active)return;
-    cancelDrag();active=false;root.hidden=true;toggle.setAttribute('aria-expanded','false');
-    toggle.lastChild.textContent=' Catch the lights';
-    cancelAnimationFrame(frame);frame=0;
-    toggle.focus({preventScroll:true});
-  }
-  function schedule(){
-    if(active&&visible&&!document.hidden&&!frame)frame=requestAnimationFrame(loop);
-  }
-  // Touch activation also handles browsers that suppress the synthetic click
-  // immediately after a captured canvas gesture. The corresponding click is
-  // ignored once, while keyboard and programmatic clicks stay available.
-  function onActivate(button,fn){
-    let touchedAt=-Infinity;
-    button.addEventListener('pointerup',e=>{
-      if(e.pointerType!=='touch'||button.disabled)return;
-      const hit=document.elementFromPoint(e.clientX,e.clientY);
-      if(!hit||!button.contains(hit))return;
-      touchedAt=performance.now();e.preventDefault();fn(e);
-    });
-    button.addEventListener('click',e=>{
-      if(e.detail>0&&performance.now()-touchedAt<650){e.preventDefault();return;}
-      if(!button.disabled)fn(e);
-    });
-  }
-  onActivate(toggle,()=>active?stop():start());
-  onActivate(close,stop);
-  onActivate(reset,()=>{cancelDrag();seed();announce('Field cleared. Begin again.');});
-  document.addEventListener('visibilitychange',()=>{last=0;if(!document.hidden)schedule();else{cancelAnimationFrame(frame);frame=0;}});
-  if('IntersectionObserver' in window)new IntersectionObserver(e=>{
-    visible=e[0].isIntersecting;last=0;
-    if(visible)schedule();else{cancelAnimationFrame(frame);frame=0;}
-  },{rootMargin:'100px'}).observe(root);
-  if('ResizeObserver' in window)new ResizeObserver(()=>{if(active)size();}).observe(canvas);
-  else window.addEventListener('resize',size);
-  if(motion.addEventListener)motion.addEventListener('change',()=>{if(motion.matches)for(const o of orbs){o.vx=0;o.vy=0;o.trail=[];}draw();});
+  const intro = hero.querySelector('.intro');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const narrow = matchMedia('(max-width: 48rem)');
+  const tau = 2 * Math.PI;
+  const rand = (a,b) => a + Math.random()*(b-a);
+  const clamp = (x,lo=0,hi=1) => Math.min(hi,Math.max(lo,x));
+  const dist = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
+  const lerp = (a,b,t) => a+(b-a)*t;
+  const gold = '#ffda80', milk = '#fff5ce', blue = '#a4ceff', coral = '#ffadad';
+  // Paths double back only where a figure has an interior fold or a face.
+  const patterns = [
+    { // Paper plane
+      points:[[-61,-8],[60,-37],[19,41],[-4,19],[-21,32],[-22,6],[-8,13]],
+      path:[0,1,2,3,4,5,0,5,1,6,3], color:gold
+    },
+    { // Cat
+      points:[[-42,-2],[-39,-38],[-16,-20],[14,-20],[39,-38],[43,4],[32,26],[0,38],[-32,26],[-18,4],[17,4],[0,14]],
+      path:[0,1,2,3,4,5,6,7,8,0], color:blue
+    },
+    { // Heart
+      points:[[0,43],[-45,0],[-45,-23],[-28,-36],[-11,-32],[0,-19],[13,-32],[29,-36],[45,-23],[45,-1]],
+      path:[0,1,2,3,4,5,6,7,8,9,0], color:coral
+    },
+    { // Sword
+      points:[[41,-41],[34,-15],[-9,19],[-1,28],[-9,34],[-18,25],[-35,42],[-41,36],[-25,19],[-34,10],[-27,2],[-18,11],[15,-35]],
+      path:[0,1,2,3,4,5,6,7,8,9,10,11,12,0], color:milk
+    }
+  ];
+  const dipper = {
+    points:[[-93,-33],[-55,-35],[-28,-14],[4,-9],[65,-27],[59,18],[17,26]],
+    path:[0,1,2,3,4,5,6,3], color:milk
+  };
+  // Two overlapping constellations condense into a ringed planet.
+  const planet = {
+    points:Array.from({length:12},(_,i)=>[Math.cos(tau*i/12)*30,Math.sin(tau*i/12)*30]),
+    path:[0,1,2,3,4,5,6,7,8,9,10,11,0], color:gold
+  };
 
-  function putOrb(x,y,mass,vx=0,vy=0,rank=1){
-    const o={id:++nextId,x:clamp(x,30,W-30),y:clamp(y,30,H-30),mass,rank,vx:motion.matches?0:clamp(vx,-13,13),vy:motion.matches?0:clamp(vy,-13,13),angle:rand(0,TAU),trail:[],cool:0};
-    orbs.push(o);
-    if(orbs.length>MAX_ORBS)mergePair(orbs[0],orbs[1]);
-    return o;
+  let W=1, H=1, scale=1, moon, cat, field, copy, horizon;
+  let time=0, frame=0, last=0, visible=true, nextMeteor=2.8, shapeIndex=0;
+  let stars=[], forms=[], gathered=[], trail=[], sparks=[], meteors=[];
+  let pointer=null, held=null, movedAt=0, walked=0;
+  const glows = new Map();
+
+  // Cache a soft disk for each colour instead of blurring every speck.
+  function halo(x,y,r,color,alpha) {
+    if (!glows.has(color)) {
+      const sprite=document.createElement('canvas');
+      sprite.width=sprite.height=64;
+      const pen=sprite.getContext('2d');
+      const gradient=pen.createRadialGradient(32,32,0,32,32,32);
+      for(const [t,a] of [[0,'ff'],[.16,'94'],[.42,'34'],[1,'00']])
+        gradient.addColorStop(t,color+a);
+      pen.fillStyle=gradient;
+      pen.fillRect(0,0,64,64);
+      glows.set(color,sprite);
+    }
+    ctx.globalAlpha=clamp(alpha);
+    ctx.drawImage(glows.get(color),x-r,y-r,2*r,2*r);
   }
-  function captureAt(x,y,range){
-    for(let i=motes.length-1;i>=0;i--){
-      const m=motes[i],d=Math.hypot(x-m.x,y-m.y);
-      if(d<range){
-        motes.splice(i,1);captured++;total++;
-        if(!motion.matches)spark(x,y,1);
-      }
+  function star(x,y,r,c,a=1) {
+    if (r>1.3) halo(x,y,r*6,c,a*.41);
+    ctx.globalAlpha=clamp(a);
+    ctx.fillStyle=c;
+    if (r>2.2) {
+      ctx.beginPath();
+      ctx.moveTo(x,y-r*1.8);
+      ctx.quadraticCurveTo(x+.24*r,y-.26*r,x+r*1.28,y);
+      ctx.quadraticCurveTo(x+.24*r,y+.26*r,x,y+r*1.8);
+      ctx.quadraticCurveTo(x-.24*r,y+.26*r,x-r*1.28,y);
+      ctx.quadraticCurveTo(x-.24*r,y-.26*r,x,y-r*1.8);
+      ctx.fill();
+      ctx.fillStyle=milk;
+      ctx.fillRect(x-.65,y-.65,1.3,1.3);
+    } else {
+      ctx.fillRect(Math.round(x)-r*.67,Math.round(y)-r*.67,r*1.34,r*1.34);
     }
   }
-  function spark(x,y,power){
-    if(motion.matches)return;
-    bursts.push({x,y,life:1,power});
-    if(bursts.length>MAX_BURSTS)bursts.shift();
-  }
-  function mergePair(a,b){
-    if(!a||!b||a===b)return null;
-    const x=(a.x*a.mass+b.x*b.mass)/(a.mass+b.mass), y=(a.y*a.mass+b.y*b.mass)/(a.mass+b.mass);
-    const vxa=(a.vx+b.vx)*.35,vya=(a.vy+b.vy)*.35;
-    orbs=orbs.filter(o=>o!==a&&o!==b);
-    const o=putOrb(x,y,a.mass+b.mass,vxa,vya,a.rank+b.rank);o.cool=18;
-    spark(x,y,2.8);
-    if(drag&&(drag.orb===a||drag.orb===b)){drag.orb=o;drag.offsetX=0;drag.offsetY=0;}
-    counters();announce('Constellation formed! '+o.rank+' orbs, one luminous system.');
-    return o;
-  }
-  onActivate(gather,()=>{
-    if(!active)return;
-    // Accessible equivalent: gather nearby motes into a stable orb.
-    const clearance=m=>orbs.length?Math.min(...orbs.map(o=>distance(m,o))):1000;
-    const far=motes.filter(m=>clearance(m)>65);
-    const pool=far.length?far:motes;
-    const target=pool.length?pool[Math.floor(rand(0,pool.length))]:newMote(W*.5,H*.5);
-    const x=clamp(target.x,35,W-35),y=clamp(target.y,35,H-35);
-    const nearest=motes.slice().sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)).slice(0,6);
-    if(!nearest.length){announce('Give the fireflies a moment to return.');return;}
-    motes=motes.filter(m=>!nearest.includes(m));total+=nearest.length;
-    putOrb(x,y,nearest.length);spark(x,y,2);counters();
-    announce(nearest.length+' lights gathered into a new orb.');draw();
-  });
-  onActivate(merge,()=>{
-    if(!active||orbs.length<2)return;
-    mergePair(orbs[orbs.length-2],orbs[orbs.length-1]);draw();
-  });
-  function point(e){
-    const rect=canvas.getBoundingClientRect();
-    return {x:clamp(e.clientX-rect.left,0,W),y:clamp(e.clientY-rect.top,0,H)};
-  }
-  function closestOrb(p){
-    return orbs.slice().reverse().find(o=>distance(o,p)<radius(o)+(o.rank>1?22:14));
-  }
-  canvas.addEventListener('pointerdown',e=>{
-    if(!active||drag||(!e.isPrimary&&e.pointerType!=='touch')||(e.pointerType==='mouse'&&e.button!==0))return;
-    e.preventDefault();canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);
-    const p=point(e),orb=closestOrb(p);
-    drag={id:e.pointerId,x:p.x,y:p.y,px:p.x,py:p.y,last:performance.now(),vx:0,vy:0,orb,offsetX:orb?orb.x-p.x:0,offsetY:orb?orb.y-p.y:0};
-    if(orb){orb.vx=0;orb.vy=0;orb.trail=[];announce('Orb held. Drag, flick or collide.');}
-    else{captured=0;captureAt(p.x,p.y,e.pointerType==='touch'?55:46);counters();announce('Gather the fireflies into a tiny sun.');}
-    draw();
-  });
-  canvas.addEventListener('pointermove',e=>{
-    if(!drag||drag.id!==e.pointerId)return;
-    e.preventDefault();const p=point(e),now=performance.now(),dt=clamp(now-drag.last,8,50);
-    const dx=p.x-drag.x,dy=p.y-drag.y;
-    drag.vx=clamp(drag.vx*.28+(dx/dt*16)*.72,-15,15);drag.vy=clamp(drag.vy*.28+(dy/dt*16)*.72,-15,15);
-    drag.px=drag.x;drag.py=drag.y;drag.x=p.x;drag.y=p.y;drag.last=now;
-    if(drag.orb){
-      drag.orb.x=clamp(p.x+drag.offsetX,15,W-15);drag.orb.y=clamp(p.y+drag.offsetY,15,H-15);
-      const hit=orbs.find(o=>o!==drag.orb&&distance(o,drag.orb)<radius(o)+radius(drag.orb)+8);
-      if(hit)mergePair(drag.orb,hit);
-    }else{
-      const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/22));
-      for(let i=1;i<=n;i++)captureAt(drag.px+dx*i/n,drag.py+dy*i/n,e.pointerType==='touch'?56:46);
-      counters();
-    }
-    draw();
-  });
-  function release(e){
-    if(!drag||e.pointerId!==drag.id)return;
-    const d=drag;drag=null;
-    if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);
-    const stale=performance.now()-d.last>110;
-    if(d.orb){
-      d.orb.vx=motion.matches||stale?0:d.vx;d.orb.vy=motion.matches||stale?0:d.vy;
-      announce(stale||Math.hypot(d.vx,d.vy)<1?'Orb released.':'Orb launched. Watch the light trail.');
-    }else if(captured){
-      const o=putOrb(d.x,d.y,captured,stale?0:d.vx*.33,stale?0:d.vy*.33);
-      spark(o.x,o.y,1.8);announce(captured+' lights gathered into a new orb.');captured=0;
-    }else announce('Sweep through a firefly to collect its light.');
-    counters();draw();
-  }
-  function cancelDrag(){
-    if(!drag)return;
-    const id=drag.id;
-    drag=null;
-    captured=0;
-    if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);
-  }
-  canvas.addEventListener('pointerup',release);
-  canvas.addEventListener('pointercancel',()=>{cancelDrag();draw();});
-  canvas.addEventListener('lostpointercapture',()=>{if(drag){cancelDrag();draw();}});
-  canvas.addEventListener('keydown',e=>{
-    if(e.key==='Escape'){e.preventDefault();stop();}
-    if(e.key===' '||e.key==='Enter'){e.preventDefault();gather.click();}
-    if(e.key.toLowerCase()==='m'&&!merge.disabled){e.preventDefault();merge.click();}
-  });
-
-  function loop(now){
-    frame=0;if(!active||!visible||document.hidden)return;
-    const dt=last?clamp((now-last)/16.67,0.2,2):1;last=now;
-    if(!motion.matches){
-      clock+=dt;
-      for(const m of motes){
-        // Slow, irregular insect-like flight, not falling particles.
-        m.x+=m.vx*dt+Math.sin(clock*.025+m.phase)*.24*dt;
-        m.y+=m.vy*dt+Math.cos(clock*.018+m.phase)*.2*dt;
-        if(m.x<13||m.x>W-13){m.vx*=-1;m.x=clamp(m.x,13,W-13);}
-        if(m.y<24||m.y>H-24){m.vy*=-1;m.y=clamp(m.y,24,H-24);}
-        if(drag&&!drag.orb){
-          const dx=drag.x-m.x,dy=drag.y-m.y,d=Math.hypot(dx,dy);
-          if(d<98&&d>1){m.x+=dx*.035*dt;m.y+=dy*.035*dt;}
-        }
-      }
-      if(drag&&!drag.orb){
-        const before=captured;captureAt(drag.x,drag.y,38);if(captured!==before)counters();
-      }
-      for(const o of orbs){
-        o.angle+=.005*dt;
-        if(o.cool>0)o.cool-=dt;
-        if(drag&&drag.orb===o)continue;
-        if(Math.hypot(o.vx,o.vy)>.18){
-          if(o.trail.length>16)o.trail.shift();
-          o.trail.push({x:o.x,y:o.y,life:1});
-          o.x+=o.vx*dt;o.y+=o.vy*dt;
-          const pad=radius(o)+8;
-          if(o.x<pad||o.x>W-pad){o.x=clamp(o.x,pad,W-pad);o.vx*=-.72;}
-          if(o.y<pad||o.y>H-pad){o.y=clamp(o.y,pad,H-pad);o.vy*=-.72;}
-          o.vx*=Math.pow(.985,dt);o.vy*=Math.pow(.985,dt);
-        }
-        for(const t of o.trail)t.life-=.06*dt;
-        o.trail=o.trail.filter(t=>t.life>0);
-      }
-      let hit=null;
-      for(let i=0;i<orbs.length&&!hit;i++)for(let j=i+1;j<orbs.length&&!hit;j++){
-        const a=orbs[i],b=orbs[j];
-        if(a.cool>0||b.cool>0)continue;
-        if(distance(a,b)<radius(a)+radius(b)*.78)hit=[a,b];
-      }
-      if(hit)mergePair(...hit);
-      for(const b of bursts)b.life-=.055*dt;
-      bursts=bursts.filter(b=>b.life>0);
-    }
-    refill+=dt;
-    let changed=false;
-    if(refill>9&&motes.length<MAX_MOTES){motes.push(newMote());refill=0;changed=true;}
-    if(!motion.matches||changed)draw();schedule();
-  }
-  function glow(x,y,r,color,alpha=1){
-    const g=ctx.createRadialGradient(x,y,0,x,y,r*3.3);
-    const rgb=color.slice(1);
-    g.addColorStop(0,'#'+rgb+'ee');g.addColorStop(.21,'#'+rgb+'90');g.addColorStop(1,'#'+rgb+'00');
-    ctx.save();ctx.globalAlpha=clamp(alpha,0,1);ctx.fillStyle=g;ctx.fillRect(x-r*3.3,y-r*3.3,r*6.6,r*6.6);
-    ctx.beginPath();ctx.arc(x,y,Math.max(1,r*.48),0,TAU);ctx.fillStyle='#edfff1';ctx.fill();ctx.restore();
-  }
-  function draw(){
-    if(!active)return;
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    const bg=ctx.createRadialGradient(W*.52,H*.48,5,W*.52,H*.48,Math.max(W,H)*.65);
-    bg.addColorStop(0,'#132b1e');bg.addColorStop(.55,'#0c2015');bg.addColorStop(1,'#07130d');
-    ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-    // Faint technical plotting grid; never competes with the actual light.
-    ctx.strokeStyle='#8ccda90c';ctx.lineWidth=1;ctx.beginPath();
-    for(let x=28;x<W;x+=32){ctx.moveTo(x,0);ctx.lineTo(x,H);}
-    for(let y=28;y<H;y+=32){ctx.moveTo(0,y);ctx.lineTo(W,y);}
+  function line(a,b,c,alpha,width=1) {
+    ctx.beginPath();
+    ctx.moveTo(a.x,a.y);
+    ctx.lineTo(b.x,b.y);
+    ctx.strokeStyle=c;
+    ctx.lineWidth=width;
+    ctx.globalAlpha=clamp(alpha);
     ctx.stroke();
-    for(const m of motes)glow(m.x,m.y,m.r,m.color,motion.matches?.8:.66+.25*Math.sin(clock*.06+m.phase));
-    for(const o of orbs){
-      const r=radius(o);
-      for(let i=0;i<o.trail.length;i++){
-        const t=o.trail[i];glow(t.x,t.y,2+i/6,'#a9f3c5',t.life*.35);
-      }
-      if(o.rank>1){
-        const n=Math.min(8,3+o.rank),ring=Math.min(39,20+o.rank*4),points=[];
-        for(let i=0;i<n;i++){
-          const a=o.angle+i*TAU/n+Math.sin(i*2.7)*.18, rr=ring*(i%2?.76:1);
-          points.push({x:o.x+Math.cos(a)*rr,y:o.y+Math.sin(a)*rr*.74});
-        }
-        ctx.save();ctx.strokeStyle='#a5efbc75';ctx.lineWidth=1.1;ctx.beginPath();
-        points.forEach((p,i)=>{if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);});ctx.closePath();
-        for(const p of points){ctx.moveTo(o.x,o.y);ctx.lineTo(p.x,p.y);}
-        ctx.stroke();
-        ctx.beginPath();ctx.ellipse(o.x,o.y,ring+5,ring*.74+5,o.angle*.18,0,TAU);ctx.strokeStyle='#a5efbc30';ctx.stroke();ctx.restore();
-        for(const p of points)glow(p.x,p.y,2.5,'#c7fae6',.95);
-      }
-      glow(o.x,o.y,r*.7,o.rank>1?'#96ebd4':'#b2ecc2',.95);
-      ctx.save();ctx.strokeStyle=o.rank>1?'#bcf4e596':'#b5efca6b';ctx.lineWidth=1;
-      ctx.beginPath();ctx.arc(o.x,o.y,r*.62,0,TAU);ctx.stroke();ctx.restore();
+  }
+  function spark(p,c,count) {
+    if(motion.matches) return;
+    for(let i=0;i<count;i++){
+      const a=rand(0,tau),speed=rand(24,153);
+      sparks.push({x:p.x,y:p.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,
+        born:time, life:rand(.36,1.08), r:rand(.7,2.25), c});
     }
-    if(drag&&!drag.orb){
-      const r=8+Math.min(18,captured*1.6);
-      glow(drag.x,drag.y,r,'#bdf6c8',.8);
-      ctx.save();ctx.strokeStyle='#a4e7b76b';ctx.setLineDash([3,5]);ctx.beginPath();ctx.arc(drag.x,drag.y,44,0,TAU);ctx.stroke();ctx.restore();
-    }
-    for(const b of bursts){
-      ctx.save();ctx.globalAlpha=b.life*.65;ctx.strokeStyle='#c9ffe3';ctx.lineWidth=1.4;
-      ctx.beginPath();ctx.arc(b.x,b.y,(1-b.life)*28*b.power+4,0,TAU);ctx.stroke();ctx.restore();
+    if(sparks.length>130) sparks.splice(0,sparks.length-130);
+  }
+  function shoot(p,vx,vy,c=gold) {
+    if(motion.matches) return;
+    meteors.push({x:p.x,y:p.y,vx,vy,c,born:time,life:rand(.73,1.25)});
+    if(meteors.length>12) meteors.shift();
+  }
+  function shower() {
+    for(let i=0;i<7;i++)
+      shoot({x:moon.x+rand(-W*.21,W*.14),y:field.top+rand(-100,35)},rand(-420,-175),rand(90,200),i%2?milk:blue);
+    spark(moon,gold,28);
+    nextMeteor=time+9;
+  }
+  function withinCopy(p) {
+    return p.x>copy.left && p.x<copy.right && p.y>copy.top && p.y<copy.bottom;
+  }
+  function place(p,r) {
+    return {
+      x:clamp(p.x,field.left+r,W-r-9),
+      y:clamp(p.y,field.top+r,field.bottom-r)
+    };
+  }
+  function createForm(p,pattern,dots=[],quiet=false) {
+    const target=place(p,52*scale);
+    const start=dots.length ? dots : [p];
+    const form={
+      ...target,pattern,quiet,vx:0,vy:0,born:time-(quiet || motion.matches?2:0),
+      start:pattern.points.map((_,i)=>({x:start[i%start.length].x-target.x,y:start[i%start.length].y-target.y}))
+    };
+    if(forms.length>=5) forms.shift();
+    forms.push(form);
+    if(!quiet) spark(p,pattern.color,15);
+    return form;
+  }
+  function bloom(p) {
+    const pattern=patterns[shapeIndex++%patterns.length];
+    const form=createForm(p,pattern,gathered);
+    gathered=[];
+    walked=0;
+    return form;
+  }
+  function dissolve(form,vx,vy) {
+    forms=forms.filter(f=>f!==form);
+    spark(form,form.pattern.color,23);
+    shoot(form,vx,vy,form.pattern.color);
+  }
+  function merge(a,b) {
+    const c={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+    forms=forms.filter(f=>f!==a && f!==b);
+    const result=createForm(c,planet,[a,b]);
+    spark(c,blue,32);
+    if(held && (held.form===a || held.form===b)) { held.form=result; held.merged=true; }
+    for(let i=0;i<4;i++) shoot(c,rand(-230,230),rand(-210,-100),i%2?blue:gold);
+  }
+  function scatter() {
+    stars=[];
+    const total=Math.min(340,Math.round(W*H/2900));
+    for(let i=0;i<total;i++) {
+      const x=rand(0,W), y=rand(0,horizon);
+      const bright=i%14===0 && x>field.left && y>field.top;
+      if(dist({x,y},moon)<moon.radius+13)continue;
+      stars.push({x,y,homeX:x,homeY:y,vx:0,vy:0,r:bright?rand(2.4,4.7):rand(.57,1.65),
+        phase:rand(0,tau),speed:rand(.45,1.76),fall:i%9===1 && y>field.top,
+        c:i%7===0?gold:i%4===0?blue:milk});
     }
   }
+  function layout() {
+    const bounds=sky.getBoundingClientRect();
+    const scene=land.getBoundingClientRect();
+    const content=intro.getBoundingClientRect();
+    const dpr=Math.min(devicePixelRatio||1,1.75);
+    W=bounds.width;
+    H=bounds.height;
+    if(W<1 || H<1)return;
+    sky.width=Math.round(W*dpr);
+    sky.height=Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const unit=scene.height/land.height;
+    const project=(x,y)=>({x:scene.left-bounds.left+x*unit,y:scene.top-bounds.top+y*unit});
+    moon={...project(694,83),radius:Math.max(23,unit*16)};
+    cat=project(489,263);
+    horizon=project(0,200).y;
+    copy={left:content.left-bounds.left-10,right:content.right-bounds.left+10,
+      top:content.top-bounds.top-14,bottom:content.bottom-bounds.top+13};
+    field={left:narrow.matches?6:copy.right,top:narrow.matches?copy.bottom:hero.getBoundingClientRect().top-bounds.top+5,
+      bottom:project(0,185).y};
+    scale=clamp(Math.min(W/1080,(field.bottom-field.top)/185),.68,1.14);
+    scatter();
+    held=pointer=null;
+    gathered=[]; sparks=[]; forms=[]; meteors=[]; trail=[]; walked=0;
+    createForm(project(554,99),dipper,[],true);
+    draw();
+    schedule();
+  }
+
+  // Draw actual nearby lights into orbit. Each collected light leaves a
+  // space in the sky until a fresh one drifts in from above.
+  function collect(p) {
+    let candidate, nearest=145;
+    for(const s of stars) {
+      if(s.hiddenUntil>time)continue;
+      const d=dist(s,p);
+      if(d<nearest) {nearest=d;candidate=s;}
+    }
+    if(!candidate)return;
+    candidate.hiddenUntil=time+rand(2,4);
+    gathered.push({x:candidate.x,y:candidate.y,vx:0,vy:0,c:candidate.c,phase:gathered.length*2.4});
+    spark(candidate,candidate.c,3);
+  }
+  function drawField() {
+    for(const s of stars) {
+      if(s.hiddenUntil>time)continue;
+      const t=s.phase+time*s.speed;
+      const dim=withinCopy(s) ? .14 : (s.y<field.top && !narrow.matches ? .43 : 1);
+      const fade=clamp((horizon-s.y)/65)*clamp((time-(s.hiddenUntil||-1))*2);
+      const a=dim*fade*(.62+Math.sin(t)*.32);
+      star(s.x,s.y,s.r*(.94+.14*Math.sin(t)),s.c,a);
+    }
+  }
+  function drawForm(f) {
+    const age=time-f.born, kind=f.pattern, quiet=f.quiet;
+    const size=scale*(quiet ? .9 : 1);
+    const fade=quiet ? .76 : clamp((15-age)/2.6);
+    const rise=quiet?0:Math.sin(age*1.7)*3;
+    const hover=pointer && dist(pointer,f)<70*scale;
+    const light=hover?1:fade;
+    const nodes=kind.points.map(([x,y],i)=>{
+      const t=clamp((age-i*.015)/.59);
+      const ease=t===1?1:1-Math.pow(2,-7*t)*Math.cos(8*t);
+      return {
+        x:f.x+lerp(f.start[i].x,x*size,ease),
+        y:f.y+rise+lerp(f.start[i].y,y*size,ease)
+      };
+    });
+    const trace=clamp((age-.17)/.84);
+    if(kind===planet) {
+      halo(f.x,f.y+rise,81*size,gold,.46*fade);
+      ctx.save();
+      ctx.translate(f.x,f.y+rise);
+      ctx.rotate(-.43);
+      ctx.globalAlpha=fade*trace;
+      ctx.strokeStyle=gold;
+      ctx.lineWidth=1.3;
+      ctx.beginPath();
+      ctx.ellipse(0,0,55*size,12*size,0,0,tau);
+      ctx.stroke();
+      star(Math.cos(age*2.2)*55*size,Math.sin(age*2.2)*12*size,4,milk,fade);
+      ctx.restore();
+    }
+    for(let i=1;i<kind.path.length;i++){
+      const a=nodes[kind.path[i-1]],b=nodes[kind.path[i]];
+      const t=clamp(trace*(kind.path.length-1)-i+1);
+      if(t<=0)break;
+      const end={x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t)};
+      line(a,end,kind.color,light*(hover ? .85 : quiet ? .48 : .73),quiet?1:1.35);
+      if(t<1)star(end.x,end.y,3.8,milk,light);
+    }
+    nodes.forEach((v,i)=>{
+      const flash=.5+.5*Math.sin(time*2.3+i*1.73);
+      const r=(i%3===0?3.7:1.86)+.47*flash+(hover?1:0);
+      star(v.x,v.y,r,kind.color,light*(.8+.2*flash));
+    });
+    if(!quiet && age<.64){
+      ctx.beginPath();ctx.arc(f.x,f.y,age*117,0,tau);
+      ctx.strokeStyle=kind.color;ctx.globalAlpha=(1-age/.64)*.47;ctx.stroke();
+    }
+  }
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    drawField();
+    forms.forEach(drawForm);
+    for(const m of meteors) {
+      const age=(time-m.born)/m.life;
+      const a=clamp(Math.sin(age*Math.PI)*1.5);
+      const start={x:m.x-m.vx*.24,y:m.y-m.vy*.24};
+      const tail=ctx.createLinearGradient(start.x,start.y,m.x,m.y);
+      tail.addColorStop(0,m.c+'00');tail.addColorStop(1,m.c);
+      line(start,m,tail,a,.95);
+      star(m.x,m.y,2.9,m.c,a);
+    }
+    for(let i=1;i<trail.length;i++){
+      const a=clamp(1-(time-trail[i].born)/.34);
+      line(trail[i-1],trail[i],gold,a*.4,a*1.65);
+    }
+    gathered.forEach((s,i)=>{
+      if(i)line(gathered[i-1],s,gold,.22);
+      star(s.x,s.y,2.9,s.c);
+    });
+    if(pointer && gathered.length) {
+      halo(pointer.x,pointer.y,12+gathered.length*2.2,gold,.44);
+      star(pointer.x,pointer.y,1.4+gathered.length*.36,milk);
+    }
+    for(const s of sparks){
+      const a=clamp(1-(time-s.born)/s.life);
+      star(s.x,s.y,s.r*Math.sqrt(a),s.c,a);
+    }
+    ctx.globalAlpha=1;
+  }
+  function approach(s,x,y,dt,k,drag) {
+    const damping=Math.exp(-dt*drag);
+    s.vx=(s.vx+(x-s.x)*k*dt)*damping;
+    s.vy=(s.vy+(y-s.y)*k*dt)*damping;
+    s.x+=s.vx*dt; s.y+=s.vy*dt;
+  }
+  function update(dt) {
+    if(time>=nextMeteor) {
+      shoot({x:rand(field.left+90,W),y:rand(field.top,field.bottom-85)},-250,92,milk);
+      nextMeteor=time+rand(5.5,11);
+    }
+    for(const s of stars) {
+      if(s.fall) {
+        s.homeY+=dt*6;
+        if(s.homeY>=horizon) {s.homeY=s.y=field.top; s.x=s.homeX=rand(0,W);}
+      }
+      const t=s.phase+time*.63;
+      let x=s.homeX+Math.cos(t)*3, y=s.homeY+Math.sin(t)*3;
+      if(pointer && !held?.form) {
+        const pull=clamp(1-Math.hypot(pointer.x-x,pointer.y-y)/112);
+        x+=pull*.6*(pointer.x-x);
+        y+=pull*.6*(pointer.y-y);
+      }
+      approach(s,x,y,dt,71,11);
+    }
+    if(pointer) {
+      gathered.forEach((s,i)=>{
+        const orbit=9+i*1.6;
+        const a=s.phase+time*3.1;
+        approach(s,pointer.x+Math.cos(a)*orbit,pointer.y+Math.sin(a)*orbit,dt,540,27);
+      });
+      if(!held && time-movedAt>.32 && gathered.length>=3) bloom(pointer);
+      if(!held && time-movedAt>1.3) {gathered=[];walked=0;pointer=null;}
+    }
+    forms=forms.filter(f=>f.quiet || time-f.born<15 || held?.form===f);
+    for(const f of forms) {
+      if(held?.form===f) {
+        const p=place(pointer,39*scale);
+        approach(f,p.x,p.y,dt,590,26);
+        f.born=Math.max(time-4,f.born);
+      }
+      for(const other of forms) {
+        if(f===other || dist(f,other)>65*scale)continue;
+        if(time-f.born<.58 || time-other.born<.58)continue;
+        merge(f,other);
+        return;
+      }
+    }
+    meteors=meteors.filter(m=>time-m.born<m.life);
+    for(const m of meteors) {
+      m.x+=dt*m.vx; m.y+=dt*m.vy;
+      if(Math.random()<dt*17) spark(m,m.c,1);
+    }
+    sparks=sparks.filter(s=>time-s.born<s.life);
+    for(const s of sparks){
+      s.x+=s.vx*dt; s.y+=s.vy*dt;
+      s.vx*=Math.exp(-dt*2); s.vy=s.vy*Math.exp(-dt*2)+dt*47;
+    }
+    trail=trail.filter(t=>time-t.born<.34);
+  }
+  function schedule() {
+    if(frame || motion.matches || !visible || document.hidden)return;
+    frame=requestAnimationFrame(loop);
+  }
+  function loop(now) {
+    frame=0;
+    const elapsed=now-last;
+    if(!last || elapsed>=(pointer || sparks.length || meteors.length?12:40)) {
+      const dt=last?Math.min(elapsed/1000,.04):.016;
+      time+=dt; last=now;
+      update(dt);
+      draw();
+    }
+    schedule();
+  }
+  function pause() {
+    cancelAnimationFrame(frame);
+    frame=last=0;
+    resetGesture();
+    schedule();
+  }
+  function resetGesture() {
+    held=pointer=null;
+    gathered=[]; walked=0;
+    trail=[];
+  }
+  function position(e) {
+    const rect=sky.getBoundingClientRect();
+    return {x:e.clientX-rect.left,y:e.clientY-rect.top};
+  }
+  function valid(e,p) {
+    return e.isPrimary && !e.target.closest('a,button') && !withinCopy(p) && p.y>field.top-12;
+  }
+  function near(p) {
+    return [...forms].reverse().find(f=>dist(f,p)<64*scale);
+  }
+  function move(e) {
+    if(motion.matches || !e.isPrimary || (e.pointerType==='touch' && !held))return;
+    const p=position(e);
+    if(!held && (!valid(e,p) || e.buttons)) {leave();return;}
+    const d=pointer?dist(pointer,p):0;
+    if(d>.5 && pointer) {
+      const dt=Math.max(.014,(e.timeStamp-pointer.stamp)/1000);
+      if(held){
+        held.vx=lerp(held.vx,(p.x-pointer.x)/dt,.48);
+        held.vy=lerp(held.vy,(p.y-pointer.y)/dt,.48);
+        held.dragged+=d;
+      }
+      if(!held?.form) {
+        walked+=Math.min(d,150);
+        while(walked>=31 && gathered.length<9) {
+          collect(p); walked-=31;
+        }
+      }
+      if(d<155 && (gathered.length || held)) {
+        trail.push({...p,born:time});
+        if(trail.length>34)trail.shift();
+      }
+    }
+    pointer={...p,stamp:e.timeStamp};
+    movedAt=time;
+  }
+  function down(e) {
+    const p=position(e);
+    if(e.button!==0 || !valid(e,p))return;
+    pointer={...p,stamp:e.timeStamp};
+    movedAt=time;
+    held={form:near(p),vx:0,vy:0,dragged:0,onMoon:dist(p,moon)<=moon.radius+7,onCat:dist(p,cat)<21};
+    if(held.form) gathered=[];
+    else if(!motion.matches) for(let i=0;i<4;i++)collect(p);
+  }
+  function release(e) {
+    if(!held || !e.isPrimary)return;
+    const p=position(e);
+    const {form,vx,vy,dragged,onMoon}=held;
+    const flick=dragged>24 && Math.hypot(vx,vy)>290 && e.timeStamp-pointer.stamp<105;
+    if(held.onCat && dragged<15) {
+      createForm({x:cat.x,y:field.bottom-64*scale},patterns[1],[cat]);
+      spark(cat,gold,13);
+    } else if(!motion.matches && onMoon && dragged<15) shower();
+    else if(form) {
+      const target=nearOther(form,p);
+      if(target && dragged>14) merge(form,target);
+      else if(flick && !held.merged) dissolve(form,clamp(vx,-720,720),clamp(vy,-540,540));
+      else if(dragged<10 && !held.merged) dissolve(form,p.x>W*.68?-400:400,-155);
+      else {Object.assign(form,place(p,40*scale)); form.vx=form.vy=0;}
+    } else {
+      bloom(p);
+      if(flick)shoot(p,clamp(vx,-630,630),clamp(vy,-420,420));
+    }
+    resetGesture();
+    draw();
+  }
+  function nearOther(form,p) {
+    return forms.find(f=>f!==form && dist(f,p)<72*scale);
+  }
+  function leave() {
+    if(pointer && !held?.form && gathered.length>=3)bloom(pointer);
+    resetGesture();
+  }
+  const opts={passive:true};
+  hero.addEventListener('pointermove',move,opts);
+  hero.addEventListener('pointerdown',down,opts);
+  hero.addEventListener('pointerup',release,opts);
+  hero.addEventListener('pointerleave',leave,opts);
+  hero.addEventListener('pointercancel',resetGesture,opts);
+  window.addEventListener('blur',resetGesture);
+  document.addEventListener('visibilitychange',pause);
+  motion.addEventListener('change',()=>{pause();layout();});
+  if('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;pause();}).observe(hero);
+  }
+  if('ResizeObserver' in window) {
+    const resize=new ResizeObserver(layout);
+    [sky,land,intro].forEach(el=>resize.observe(el));
+  } else window.addEventListener('resize',layout);
+  layout();
 })();

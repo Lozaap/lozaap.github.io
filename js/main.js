@@ -16,6 +16,8 @@
   highlightCurrentSection();
   setupCopyButtons();
   setYear();
+  showLocalTime();
+  setupDungeon();
 
 
   /* 1. Contact details ------------------------------------------------------ */
@@ -52,21 +54,6 @@
       span.querySelector('[data-profile="university-name"]').textContent = university;
       span.hidden = false;
     });
-
-    // Without an email, GitHub becomes the main button of the hero.
-    const githubButton = document.querySelector('[data-github-button]');
-    if (githubButton && !email) githubButton.classList.add('button--primary');
-
-    const contactText = document.querySelector('[data-contact-text]');
-    if (contactText) {
-      if (email && linkedin) {
-        contactText.textContent = 'Email is the fastest way to reach me. You can also find me on LinkedIn, and my public code is on GitHub.';
-      } else if (email) {
-        contactText.textContent = 'Email is the fastest way to reach me, and my public code is on GitHub.';
-      } else if (linkedin) {
-        contactText.textContent = 'LinkedIn is the best way to reach me, and my public code is on GitHub.';
-      }
-    }
 
     function text(value) {
       return typeof value === 'string' ? value.trim() : '';
@@ -122,35 +109,13 @@
         ' tabindex="-1" aria-hidden="true">' + media + '</a>'
       : '<div class="project__media">' + media + '</div>';
 
-    const when = [
-      p.year ? '<span>' + esc(p.year) + '</span>' : '',
-      p.status ? '<span class="project__status">' + esc(p.status) + '</span>' : ''
-    ].join('');
-
-    const details = [
-      ['Problem', p.problem],
-      ['Solution', p.solution],
-      ['Built with', Array.isArray(p.tech) ? p.tech.join(', ') : p.tech]
-    ].filter(function (row) { return row[1]; });
-
+    const tech = Array.isArray(p.tech) ? p.tech.join('  ·  ') : p.tech;
     return (
-      '<article class="project">' +
-        mediaBlock +
-        '<div class="project__body">' +
-          '<div class="project__header">' +
-            '<h3 class="project__title">' + esc(p.title) + '</h3>' +
-            (when ? '<p class="project__when">' + when + '</p>' : '') +
-          '</div>' +
-          (p.summary ? '<p class="project__summary">' + esc(p.summary) + '</p>' : '') +
-          (details.length
-            ? '<dl class="project__details">' +
-                details.map(function (row) {
-                  return '<div><dt>' + row[0] + '</dt><dd>' + esc(row[1]) + '</dd></div>';
-                }).join('') +
-              '</dl>'
-            : '') +
-          (links.length ? '<p class="project__links">' + links.map(linkButton).join('') + '</p>' : '') +
-        '</div>' +
+      '<article class="project">' + mediaBlock +
+        '<h3>' + esc(p.title) + '</h3>' +
+        (tech ? '<p class="project__tech">' + esc(tech) + '</p>' : '') +
+        (p.summary ? '<p class="project__summary">' + esc(p.summary) + '</p>' : '') +
+        '<div class="project__links">' + links.map(linkButton).join('') + '</div>' +
       '</article>'
     );
   }
@@ -174,13 +139,16 @@
   }
 
   function linkButton(link) {
-    const icon = /github\.com/i.test(link.url) ? 'icon-github' : 'icon-external';
-    return (
-      '<a class="button button--small" href="' + esc(link.url) + '"' + targetAttrs(link.url) + '>' +
-        '<svg class="icon" aria-hidden="true"><use href="#' + icon + '"></use></svg>' +
-        esc(link.label || 'Open') +
-      '</a>'
-    );
+    if (link.url === '#crypt-run') {
+      return '<button class="text-link mini" data-mini type="button" aria-haspopup="dialog">' +
+        '<svg class="icon" aria-hidden="true"><use href="#icon-play"></use></svg>' + esc(link.label) + '</button>';
+    }
+    const code = /github\.com/i.test(link.url);
+    return '<a class="text-link" href="' + esc(link.url) + '"' + targetAttrs(link.url) + '>' +
+      (code ? '<svg aria-hidden="true" class="icon"><use href="#icon-github"></use></svg>' : '') +
+      esc(link.label || 'Open') +
+      (code ? '' : '<svg class="icon diagonal" aria-hidden="true"><use href="#icon-arrow"></use></svg>') +
+      '</a>';
   }
 
   function cleanLinks(links) {
@@ -215,26 +183,70 @@
     window.addEventListener('scroll', update, { passive: true });
   }
 
-  // Mark the menu link of the section in the middle of the screen.
   function highlightCurrentSection() {
-    const links = Array.prototype.slice.call(document.querySelectorAll('.nav a[href^="#"]'));
-    if (!links.length || !('IntersectionObserver' in window)) return;
-
-    const linkFor = {};
-    links.forEach(function (a) { linkFor[a.hash.slice(1)] = a; });
-
-    const observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        links.forEach(function (a) { a.removeAttribute('aria-current'); });
-        const link = linkFor[entry.target.id];
-        if (link) link.setAttribute('aria-current', 'true');
+    const links = Array.from(document.querySelectorAll('.nav a[href^="#"]'));
+    const sections = links.map(a => document.querySelector(a.hash));
+    const highlight = () => {
+      const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 3;
+      let current = -1;
+      sections.forEach((section, index) => {
+        if (section && (section.getBoundingClientRect().top <= innerHeight * .35 || bottom)) current = index;
       });
-    }, { rootMargin: '-45% 0px -50% 0px' });
+      links.forEach((a,i) => {
+        if (current === i) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      });
+    };
+    addEventListener('scroll', highlight, {passive:true});
+    addEventListener('resize', highlight);
+    highlight();
+  }
 
-    document.querySelectorAll('main > section[id]').forEach(function (section) {
-      observer.observe(section);
+  function showLocalTime() {
+    const el = document.querySelector('[data-time]');
+    if (!el) return;
+    const clock = new Intl.DateTimeFormat('en-GB', {
+      timeZone:'Europe/Vilnius', hour:'2-digit', minute:'2-digit'
     });
+    function tick() {
+      const now = new Date();
+      el.dateTime = now.toISOString();
+      el.textContent = clock.format(now);
+    }
+    tick();
+    setInterval(tick, 15000);
+  }
+
+  // Keep the game out of the reading and tab order until requested.
+  function setupDungeon() {
+    const dialog = document.querySelector('#crypt-run');
+    const trigger = document.querySelector('[data-mini]');
+    if (!dialog || !trigger || !dialog.showModal) {
+      if (trigger) trigger.hidden = true;
+      return;
+    }
+    const play = () => {
+      if (dialog.open) return;
+      dialog.showModal();
+      dialog.querySelector('[data-dungeon-screen]').focus({ preventScroll:true });
+      dialog.scrollTop = 0;
+    };
+    trigger.addEventListener('click',play);
+    dialog.addEventListener('click', event => {
+      if (event.target !== dialog) return;
+      const r = dialog.getBoundingClientRect();
+      if (event.clientX < r.left || event.clientX > r.right ||
+          event.clientY < r.top || event.clientY > r.bottom) dialog.close();
+    });
+    dialog.addEventListener('close', () => trigger.focus({ preventScroll:true }));
+    function deepLink() {
+      if (location.hash !== '#crypt-run') return;
+      history.replaceState(null, '', '#projects');
+      document.querySelector('#projects').scrollIntoView({behavior:'instant'});
+      play();
+    }
+    window.addEventListener('hashchange',deepLink);
+    deepLink();
   }
 
   // "Copy" button next to the email address.

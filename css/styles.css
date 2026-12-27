@@ -1,46 +1,39 @@
-/* ==========================================================================
-   Portfolio of Miguel Lozano Pinilla
-   --------------------------------------------------------------------------
-    1. Tokens        5. Buttons       9. Projects
-    2. Base          6. Hero         10. About
-    3. Layout        7. Dungeon      11. Contact
-    4. Header        8. Sections     12. Footer and utilities
-   ========================================================================== */
-
-
-/* 1. Tokens ---------------------------------------------------------------
-   A forest at night, lit by one warm lamp. Change --amber to re-colour every
-   accent on the site; the other colours are the background and text. */
-
+/* Shared type, colours and layout for the portfolio and project pages. */
+@font-face {
+  font-family: "DM Sans";
+  src: url("../assets/fonts/dm-sans-400.woff") format("woff");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("../assets/fonts/dm-sans-700.woff") format("woff");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
 :root {
-  --spruce: #0f1613;          /* page background */
-  --moss: #16201b;            /* raised surfaces: map, image frames */
-  --lichen: #2a3731;          /* hairlines and borders */
-  --birch: #ece8dc;           /* main text */
-  --sage: #9eaba2;            /* secondary text */
-  --amber: #f0b43c;           /* accent: actions, focus, the @ */
-  --amber-hover: #f6c76a;
-  --amber-glow: rgb(240 180 60 / 0.16);
-
-  --font-sans: "Fira Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "Anonymous Pro", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-
-  --text-sm: 0.875rem;                                   /* 14px */
-  --text-base: 1.0625rem;                                /* 17px */
-  --text-lg: 1.1875rem;                                  /* 19px */
-  --text-xl: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);     /* project titles */
-  --text-2xl: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem);   /* contact line */
-  --text-name: clamp(2.5rem, 1.5rem + 5vw, 5.5rem);      /* your name */
-
-  --gutter: clamp(1.25rem, 4vw, 3rem);
-  --space-section: clamp(4.5rem, 9vw, 7.5rem);
-  --header-h: 4rem;
+  --spruce: #0a0d19;
+  --moss: #121728;
+  --lichen: #272d42;
+  --birch: #f9f8f2;
+  --sage: #b6bcd0;
+  --amber: #ffcd70;
+  --amber-hover: #ffdd95;
+  --font-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --text-sm: .875rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.1875rem;
+  --text-xl: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+  --text-2xl: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem);
+  --gutter: clamp(1.25rem, 6vw, 5rem);
+  --header-h: 5rem;
   --radius-frame: 14px;
-  --radius-control: 999px;
+  --radius-control: 10px;
   --measure: 64ch;
 }
-
-
 /* 2. Base ----------------------------------------------------------------- */
 
 *,
@@ -53,7 +46,7 @@ html {
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: calc(var(--header-h) + 1.5rem);
+  scroll-padding-top: var(--header-h);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -131,77 +124,39 @@ code {
 /* 3. Layout --------------------------------------------------------------- */
 
 .container {
-  width: min(100% - 2 * var(--gutter), 72rem);
+  width: min(100% - 2 * var(--gutter), 70rem);
   margin-inline: auto;
 }
 
 
-/* 4. Header --------------------------------------------------------------- */
-
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  border-bottom: 1px solid transparent;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-}
-
+img { height:auto }
+button { color:inherit; cursor:pointer }
+.site-header { position:sticky; top:0; z-index:10; border-bottom:1px solid transparent; transition:background .2s, border-color .2s }
 .site-header.is-scrolled {
-  background: rgb(15 22 19 / 0.86);
-  border-bottom-color: var(--lichen);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background:rgb(10 13 25 / .9);
+  border-color:var(--lichen);
+  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);
 }
-
-.site-header__inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  height: var(--header-h);
+.site-header__inner, .site-header nav, .brand, .nav, .nav a, .social, .text-link, .actions, .location {
+  display:flex;
+  align-items:center;
 }
-
-.site-header__name {
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.nav {
-  display: flex;
-  gap: clamp(1.1rem, 3vw, 2rem);
-}
-
-.nav a {
-  display: block;
-  padding-block: 0.4rem;
-  color: var(--sage);
-  font-size: 0.9375rem;
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.nav a:hover,
-.nav a[aria-current="true"] {
-  color: var(--birch);
-}
-
-.nav a[aria-current="true"] {
-  box-shadow: inset 0 -2px 0 var(--amber);
-}
-
-@media (max-width: 30rem) {
-  .site-header__surname {
-    display: none;
-  }
-
-  .nav a {
-    font-size: 0.875rem;
-  }
-}
-
-
+.site-header__inner { height:calc(var(--header-h) - 1px); justify-content:space-between; gap:1rem }
+.site-header a, .social, .text-link, .site-footer a { text-decoration:none }
+.site-header__name, .brand { white-space:nowrap; letter-spacing:-.04em; font-weight:700; font-size:1.16rem }
+.brand { gap:.7rem }
+.brand svg { width:1.68rem; height:1.68rem; color:var(--amber); transition:transform .35s ease }
+.brand:hover svg { transform:rotate(90deg) }
+.nav { gap:clamp(1.4rem,3.2vw,2.7rem); font-size:.96rem }
+.nav a { color:#d5d9e7; min-height:2.75rem; white-space:nowrap }
+.nav a:hover, .nav a[aria-current] { color:var(--amber) }
+.nav .cv-link { padding-inline:1rem .8rem; min-height:2.4rem; border:1px solid #444960; border-radius:.6rem; color:var(--birch) }
+.cv-link span { margin-right:.25em }
+.cv-link svg { margin-left:.4rem }
+.nav .cv-link:hover { border-color:var(--amber) }
+.diagonal { transform:rotate(-45deg) }
+.down { transform:rotate(90deg) }
 /* 5. Buttons -------------------------------------------------------------- */
 
 .button {
@@ -256,119 +211,218 @@ code {
 }
 
 
-/* 6. Hero ----------------------------------------------------------------- */
+.actions { flex-wrap:wrap; gap:.3rem 1.6rem }
+.actions .button { min-height:3.1rem; padding:.75rem 1.24rem; gap:.65rem; font-size:.98rem; letter-spacing:-.02em; font-weight:700 }
+.actions .icon { width:1.25rem; height:1.25rem }
+.social { font-size:.97rem; gap:.53rem; min-height:2.85rem; color:#e4e6f0 }
+.social:hover, .text-link:hover { color:var(--amber) }
+.social + .social { margin-left:.1rem }
+.social .icon { width:1.14rem; height:1.14rem }
 
-.hero {
-  padding-block: clamp(3rem, 8vw, 6.5rem) var(--space-section);
+/* The entire opening section shares a sky. Only normal page elements take input. */
+.hero { position:relative; isolation:isolate }
+.night { position:absolute; inset:calc(-1 * var(--header-h)) 0 0; overflow:hidden; pointer-events:none; z-index:-1 }
+.panorama {
+  position:absolute;
+  bottom:0;
+  left:50%;
+  transform:translateX(-50%);
+  height:clamp(31.5rem,45vw,43.5rem);
+  width:auto;
+  max-width:none;
+  image-rendering:pixelated;
 }
+.stars { position:absolute; inset:0; width:100%; height:100% }
+.hero__inner {
+  position:relative;
+  display:flex;
+  align-items:center;
+  min-height:clamp(30rem,40vw,40rem);
+  padding-block:4.7rem 7rem;
+}
+.availability {
+  display:flex;
+  align-items:center;
+  gap:.66rem;
+  color:#c2c7d7;
+  font-size:.9rem;
+  letter-spacing:.005em;
+}
+.availability span { color:var(--sage) }
+.availability i { width:.5rem; height:.5rem; background:#86e7b5; border-radius:50%; box-shadow:0 0 0 4px #75ebbc10,0 0 14px #68eabf55; margin:0 .12rem 0 .25rem }
+.intro h1 {
+  margin:1.28rem 0 1.7rem -.055em;
+  font-size:clamp(3.5rem,6.52vw,6.25rem);
+  line-height:1.1;
+  letter-spacing:-.075em;
+  white-space:nowrap;
+  font-weight:700;
+}
+.intro h1 span { color:var(--amber); position:relative }
+.intro h1 svg { position:absolute; width:100%; left:.04em; bottom:-.04em; height:.17em; transform:rotate(-1deg); overflow:visible }
+.hero__pitch { max-width:min(26em,43vw); color:#c7cbdc; font-size:clamp(1.05rem,1.43vw,1.33rem); line-height:1.6; letter-spacing:-.014em; text-wrap:pretty }
+.hero .actions { margin-top:2rem }
+.location { position:absolute; bottom:.75rem; right:0; gap:.43rem; color:#bfc3d6; font-size:.8rem; font-variant-numeric:tabular-nums }
+.location svg { color:var(--amber) }
+.location time:not(:empty)::before { content:"·"; margin-right:.45rem }
 
-.hero__grid {
+/* Work */
+.section { padding-block:clamp(3.4rem,6vw,5.5rem); border-top:1px solid var(--lichen) }
+.section h2 {
+  font-weight:700;
+  font-size:clamp(2rem,2.9vw,2.65rem);
+  letter-spacing:-.058em;
+  line-height:1.16;
+}
+.work { padding-top:clamp(2.4rem,3.8vw,4.2rem); border:0 }
+.work h2 { margin-bottom:2rem }
+.projects { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2.8rem clamp(1.1rem,2.2vw,2rem) }
+.project { display:flex; flex-direction:column; min-width:0 }
+.project__media {
+  position:relative;
+  display:grid;
+  aspect-ratio:16/9;
+  width:100%;
+  border-radius:var(--radius-frame);
+  background:var(--moss);
+  isolation:isolate;
+  overflow:hidden;
+  text-decoration:none;
+}
+.project__media::after { content:""; position:absolute; inset:0; border-radius:inherit; border:1px solid #d5daff17 }
+.project__cover { position:absolute; inset:0; display:grid; place-items:center; font-size:var(--text-xl); font-weight:700; color:var(--amber); z-index:-1 }
+.project__media img { width:100%; height:100%; position:absolute; inset:0; object-fit:cover; transition:transform .4s }
+.project__media img[src$=".png"] { image-rendering:pixelated }
+.project__media:hover img { transform:scale(1.045) }
+.project h3 { font-size:clamp(1.4rem,2vw,1.7rem); letter-spacing:-.045em; margin:1.3rem 0 .38rem; line-height:1.18 }
+.project__summary, .prose p, .contact p { color:var(--sage); text-wrap:pretty }
+.project__summary { font-size:1rem; margin:.85rem 0 1rem; line-height:1.62 }
+.project__tech { color:var(--amber); font-size:.855rem; word-spacing:.12rem }
+.project__links { margin-top:auto; display:flex; flex-wrap:wrap; column-gap:1.12rem }
+.text-link { min-height:2.6rem; gap:.28rem; font-size:.9rem; padding:0; background:none; border:none; font-weight:700 }
+.text-link .icon { font-size:1.04rem }
+.text-link.mini .icon { color:var(--amber); width:.94rem }
+.more-projects { grid-column:1/-1 }
+/* Compact rows for projects with featured: false */
+.more-projects {
   display: grid;
-  gap: clamp(3rem, 6vw, 4.5rem);
-  align-items: center;
+  gap: 1.25rem;
 }
 
-@media (min-width: 62rem) {
-  .hero__grid {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  }
-}
-
-.hero__text {
-  container-type: inline-size;
-}
-
-.hero__name {
-  font-size: var(--text-name);
-  font-weight: 800;
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-
-/* Size the name by the width of its column, so it never breaks awkwardly. */
-@supports (font-size: 1cqi) {
-  .hero__name {
-    font-size: clamp(2.4rem, 12.5cqi, 5.75rem);
-  }
-}
-
-.hero__role {
-  margin-top: 1.4rem;
+.more-projects__title {
   font-size: var(--text-lg);
-  font-weight: 500;
-  line-height: 1.45;
+  font-weight: 600;
 }
 
-.hero__divider {
-  margin-inline: 0.5em;
-  color: var(--lichen);
-  font-weight: 400;
+.project-list {
+  border-top: 1px solid var(--lichen);
 }
 
-/* When the column is too narrow for one line, show the two parts stacked. */
-@container (max-width: 38rem) {
-  .hero__role-part {
-    display: block;
-  }
-
-  .hero__divider {
-    display: none;
-  }
+.project-list__item {
+  display: grid;
+  gap: 0.25rem 1.5rem;
+  padding-block: 1.1rem;
+  border-bottom: 1px solid var(--lichen);
 }
 
-.hero__status {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  margin-top: 0.9rem;
+.project-list__name {
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.project-list__summary,
+.project-list__tech,
+.project-list__year {
   color: var(--sage);
+  font-size: var(--text-sm);
 }
 
-.status-dot {
-  flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
+.project-list__year {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 48rem) {
+  .project-list__item {
+    grid-template-columns: minmax(0, 1fr) 13rem 3.5rem;
+    align-items: baseline;
+  }
+
+  .project-list__year {
+    text-align: right;
+  }
+}
+
+
+
+.about, .contact { display:grid; grid-template-columns:1.25fr 1fr; gap:clamp(2rem,9vw,9rem); align-items:center }
+.prose p, .contact p { margin-top:1.2rem; max-width:32em }
+.facts > div { padding:1.1rem 0 }
+.facts > div + div { border-top:1px solid var(--lichen) }
+.facts dt { font-weight:700; margin-bottom:.22rem; letter-spacing:-.02em }
+.facts dd { font-size:1rem; color:var(--sage) }
+.contact .actions { gap:.7rem 1.2rem }
+.contact h2 { font-size:clamp(2.6rem,4.3vw,4.5rem) }
+.contact__email { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; margin-top:1.25rem }
+.contact__address { color:var(--amber); overflow-wrap:anywhere }
+.site-footer { padding-block:1.6rem; border-top:1px solid var(--lichen); color:var(--sage); font-size:var(--text-sm) }
+.site-footer__inner { display:flex; flex-wrap:wrap; gap:.55rem 1.5rem }
+.site-footer__inner p:first-child { margin-right:auto }
+.skip-link {
+  position: absolute;
+  top: -4rem;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
   background: var(--amber);
-  box-shadow: 0 0 0 4px var(--amber-glow);
+  color: var(--spruce);
+  font-weight: 600;
+  text-decoration: none;
 }
 
-.hero__pitch {
-  max-width: 34em;
-  margin-top: 1.75rem;
-  color: var(--sage);
-  font-size: clamp(var(--text-base), 1rem + 0.35vw, var(--text-lg));
-  line-height: 1.6;
+.skip-link:focus {
+  top: 1rem;
+  color: var(--spruce);
 }
 
-.hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 2.25rem;
+.sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
 }
 
-/* On phones, keep the three buttons on one line. */
-@media (max-width: 30rem) {
-  .hero__actions {
-    gap: 0.5rem;
-  }
-
-  .hero__actions .button {
-    gap: 0.45rem;
-    padding-inline: 0.85rem;
-    font-size: 0.875rem;
-  }
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 
-/* 7. Dungeon (the little roguelike in the hero) --------------------------- */
-
-.no-js .dungeon {
-  display: none;
+/* Heirloom's smaller, keyboard and touch-friendly companion. */
+html:has(dialog[open]) { overflow:hidden }
+dialog {
+  color:var(--birch);
+  width:min(30rem,100% - 1.5rem);
+  padding:clamp(.85rem,3vw,1.4rem);
+  max-height:93vh;
+  max-height:93dvh;
+  background:var(--spruce);
+  border:1px solid var(--lichen);
+  border-radius:1.2rem;
+  overscroll-behavior:contain;
 }
-
+dialog::backdrop { background:#03050dcc; backdrop-filter:blur(8px) }
+.dialog-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem }
+.dialog-header h2 { letter-spacing:-.05em; font-size:1.6rem }
+.close { background:none; border:none; font-size:1.7rem; width:2.75rem; height:2.75rem; line-height:1 }
+.close:hover { color:var(--amber) }
 .dungeon {
   display: grid;
   gap: 1rem;
@@ -459,9 +513,6 @@ code {
 }
 
 
-/* Crypt Run: responsive controls and status (the regular portfolio stays unchanged). */
-.dungeon__heading{display:flex;justify-content:space-between;align-items:center;color:var(--amber);font:700 .82rem var(--font-mono);letter-spacing:.1em}
-.dungeon__heading span{color:var(--sage);font-size:.72rem;letter-spacing:.04em}
 .dungeon__hud{flex-wrap:wrap;gap:.5rem}
 .dungeon__stats{flex-wrap:wrap;gap:.45rem 1rem}
 .dungeon__message{min-height:2.4em;color:var(--birch);border-left:2px solid var(--amber);padding-left:.7rem;font-family:var(--font-mono)}
@@ -470,7 +521,6 @@ code {
 .dungeon__controls button:last-child{padding-inline:.65rem}
 .dungeon__controls button:disabled{opacity:.42;cursor:default}
 .dungeon__controls button:not(:disabled):hover{border-color:var(--amber)}
-.dungeon__play{justify-self:start}
 .tile--enemy{fill:#df8176;font-weight:700}
 .tile--boss{fill:#dd96e5;font-weight:700;font-size:19px}
 .tile--key{fill:#f4d45e;font-weight:700}
@@ -478,425 +528,79 @@ code {
 .tile--locked{fill:#a0a49f;font-weight:700}
 @media (max-width:40rem){.dungeon__controls button{min-width:2.9rem;min-height:2.9rem}}
 
-/* 8. Sections ------------------------------------------------------------
-   Each section reads like a line of a CV: its name in a narrow column on the
-   left, the content on the right. On phones they stack. */
-
-.section {
-  padding-block: var(--space-section);
-  border-top: 1px solid var(--lichen);
+.dungeon__screen { display:grid; place-items:center; padding:.6rem }
+.dungeon__map { max-width:42vh }
+.dungeon__message { min-height:2em }
+.dungeon__controls button { min-width:2.67rem; min-height:2.67rem }
+@media (max-width:65rem) {
+  .hero__inner { min-height:31rem }
+  .panorama { left:46%; height:31.5rem }
+  .hero .actions { gap:1rem }
+  .contact, .about { grid-template-columns:1fr 1fr; gap:3rem }
+  .project__links { column-gap:.8rem }
+  .text-link { font-size:.84rem }
 }
-
-.section__grid {
-  display: grid;
-  gap: 1.75rem 3rem;
+@media (max-width:55rem) {
+  .projects { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .panorama { left:44%; height:28.5rem }
+  .hero__pitch { max-width:46vw }
+  .intro h1 { font-size:6.6vw }
+  .hero .actions { gap:.75rem }
+  .hero .actions .button { padding:.65rem .82rem; font-size:.9rem; min-height:2.8rem }
+  .social { font-size:.9rem; gap:.4rem }
+  .availability { font-size:.84rem; gap:.55rem }
 }
-
-.section__title {
-  color: var(--birch);
-  font-size: var(--text-lg);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+@media (max-width:48rem) {
+  :root { --header-h:4.3rem }
+  .brand span { display:none }
+  .hero__inner { padding-top:3rem; padding-bottom:clamp(21rem,60vw,25.5rem); align-items:flex-start }
+  .panorama { height:clamp(22rem,63vw,29rem); left:50%; transform:translateX(-68%); width:auto }
+  .night { background:linear-gradient(to bottom,transparent 50%,#141930 85%,transparent) }
+  .intro h1 { font-size:clamp(2rem,11.8vw,4.9rem); margin-block:1.15rem 1.35rem }
+  .hero__pitch { max-width:28em; font-size:clamp(1rem,3.8vw,1.13rem) }
+  .intro .actions { margin-top:1.5rem; gap:.65rem 1.22rem }
+  .hero .actions .button { padding:.75rem 1rem }
+  .location { font-size:.75rem; bottom:0 }
+  .about, .contact { grid-template-columns:1fr; gap:1.75rem }
+  .work h2 { margin-bottom:1.55rem }
+  .site-header__surname { display:none }
+  .site-footer__inner p:first-child { flex-basis:100% }
 }
-
-@media (min-width: 62rem) {
-  .section__grid {
-    grid-template-columns: 10rem minmax(0, 1fr);
-  }
-
-  .section__title {
-    position: sticky;
-    top: calc(var(--header-h) + 2.5rem);
-    align-self: start;
-  }
+@media (max-width:40rem) {
+  .nav { gap:clamp(.9rem,4.8vw,1.6rem); font-size:.9rem }
+  .nav .cv-link { padding-inline:.62rem .4rem; min-height:2.15rem }
+  .nav .cv-link span { display:none }
+  .cv-link svg { margin-left:.14rem }
+  .brand svg { width:1.53rem; height:1.53rem }
+  .projects { grid-template-columns:minmax(0,1fr); gap:2.5rem }
+  .project h3 { font-size:1.6rem }
+  .project__summary { margin-bottom:.65rem }
+  .project__links { column-gap:1.1rem }
+  .text-link { font-size:.92rem }
+  .site-header__name { font-size:.99rem }
+  .prose, .contact { font-size:1rem }
 }
-
-
-/* 9. Projects ------------------------------------------------------------- */
-
-.projects {
-  display: grid;
-  gap: clamp(4rem, 9vw, 6.5rem);
+@media (max-width:26rem) {
+  :root { --gutter:1.25rem }
+  .intro .actions { gap:.55rem .88rem }
+  .social { gap:.32rem; font-size:.87rem }
+  .hero .actions .button { padding:.6rem .78rem; gap:.4rem }
+  .hero__inner { padding-top:2.4rem }
+  .panorama { transform:translateX(-67%); height:21.5rem }
+  .hero__inner { padding-bottom:20.3rem }
 }
-
-.project {
-  display: grid;
-  gap: clamp(1.5rem, 3vw, 2rem);
+@media (max-width:23rem) {
+  :root { --gutter:1rem }
+  .nav { font-size:.84rem; gap:.8rem }
+  .availability { font-size:.79rem; gap:.35rem }
+  .intro .actions { gap:.3rem .8rem }
+  .intro .actions .social { font-size:0; gap:0; justify-content:center; width:2.6rem }
+  .hero .actions .button { padding-inline:1rem; font-size:.95rem }
+  .social .icon { height:1.25rem; width:1.25rem }
+  .panorama { height:19rem }
+  .hero__inner { padding-bottom:18.3rem }
 }
-
-.project__media {
-  position: relative;
-  display: block;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border: 1px solid var(--lichen);
-  border-radius: var(--radius-frame);
-  background: var(--moss);
-  transition: border-color 0.15s ease;
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important }
+  .project__media:hover img, .brand:hover svg { transform:none }
 }
-
-a.project__media:hover {
-  border-color: var(--sage);
-}
-
-/* Screenshots fill the frame; if the proportions differ, the top is kept. */
-.project__media img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top center;
-}
-
-/* Shown when a project has no screenshot yet (or the file is missing). */
-.project__cover {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: flex-end;
-  padding: clamp(1.25rem, 4vw, 2.5rem);
-  background-image: radial-gradient(rgb(158 171 162 / 0.2) 1px, transparent 1.6px);
-  background-size: 18px 18px;
-  color: var(--sage);
-  font-size: var(--text-2xl);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
-
-.project__body {
-  display: grid;
-  gap: 1rem;
-}
-
-.project__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.4rem 1.5rem;
-}
-
-.project__title {
-  font-size: var(--text-xl);
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.015em;
-}
-
-.project__when {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  color: var(--sage);
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
-}
-
-.project__status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.project__status::before {
-  content: "";
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 50%;
-  background: var(--amber);
-}
-
-.project__summary {
-  max-width: var(--measure);
-  font-size: var(--text-lg);
-  line-height: 1.5;
-}
-
-.project__details {
-  display: grid;
-  gap: 0.9rem;
-  max-width: 46rem;
-  margin-top: 0.25rem;
-}
-
-.project__details > div {
-  display: grid;
-  gap: 0.15rem;
-}
-
-.project__details dt {
-  color: var(--birch);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.project__details dd {
-  color: var(--sage);
-}
-
-@media (min-width: 40rem) {
-  .project__details > div {
-    grid-template-columns: 7rem minmax(0, 1fr);
-    gap: 1.5rem;
-  }
-
-  .project__details dt {
-    padding-top: 0.15em;
-  }
-}
-
-.project__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 0.5rem;
-}
-
-.projects__more {
-  margin-top: clamp(3.5rem, 7vw, 5rem);
-  color: var(--sage);
-}
-
-/* Compact rows for projects with featured: false */
-.more-projects {
-  display: grid;
-  gap: 1.25rem;
-}
-
-.more-projects__title {
-  font-size: var(--text-lg);
-  font-weight: 600;
-}
-
-.project-list {
-  border-top: 1px solid var(--lichen);
-}
-
-.project-list__item {
-  display: grid;
-  gap: 0.25rem 1.5rem;
-  padding-block: 1.1rem;
-  border-bottom: 1px solid var(--lichen);
-}
-
-.project-list__name {
-  font-size: var(--text-base);
-  font-weight: 600;
-}
-
-.project-list__summary,
-.project-list__tech,
-.project-list__year {
-  color: var(--sage);
-  font-size: var(--text-sm);
-}
-
-.project-list__year {
-  font-variant-numeric: tabular-nums;
-}
-
-@media (min-width: 48rem) {
-  .project-list__item {
-    grid-template-columns: minmax(0, 1fr) 13rem 3.5rem;
-    align-items: baseline;
-  }
-
-  .project-list__year {
-    text-align: right;
-  }
-}
-
-
-/* 10. About --------------------------------------------------------------- */
-
-.about {
-  display: grid;
-  gap: clamp(2.5rem, 5vw, 4rem);
-}
-
-@media (min-width: 75rem) {
-  .about {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  }
-}
-
-.prose {
-  max-width: var(--measure);
-  color: var(--sage);
-}
-
-.prose p:first-child {
-  color: var(--birch);
-  font-size: var(--text-lg);
-  line-height: 1.55;
-}
-
-.prose p + p {
-  margin-top: 1.1em;
-}
-
-.facts {
-  align-self: start;
-}
-
-.facts > div {
-  display: grid;
-  gap: 0.2rem;
-  padding-block: 1rem;
-  border-top: 1px solid var(--lichen);
-}
-
-.facts > div:last-child {
-  border-bottom: 1px solid var(--lichen);
-}
-
-.facts dt {
-  color: var(--birch);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.facts dd {
-  color: var(--sage);
-}
-
-
-/* 11. Contact ------------------------------------------------------------- */
-
-.contact__lead {
-  max-width: 20em;
-  font-size: var(--text-2xl);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-
-.contact__text {
-  max-width: var(--measure);
-  margin-top: 1rem;
-  color: var(--sage);
-}
-
-.contact__email {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1.25rem;
-  margin-top: 2.25rem;
-}
-
-.contact__address {
-  color: var(--amber);
-  font-size: clamp(1.25rem, 1rem + 1.4vw, 1.75rem);
-  font-weight: 500;
-  overflow-wrap: anywhere;
-  text-decoration-color: rgb(240 180 60 / 0.45);
-}
-
-.contact__address:hover {
-  color: var(--amber-hover);
-}
-
-.contact__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 1.75rem;
-}
-
-
-/* 12. Footer and utilities ------------------------------------------------ */
-
-.site-footer {
-  padding-block: 2rem 2.5rem;
-  border-top: 1px solid var(--lichen);
-  color: var(--sage);
-  font-size: var(--text-sm);
-}
-
-.site-footer__inner {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-}
-
-.skip-link {
-  position: absolute;
-  top: -4rem;
-  left: 1rem;
-  z-index: 100;
-  padding: 0.6rem 1rem;
-  border-radius: 8px;
-  background: var(--amber);
-  color: var(--spruce);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.skip-link:focus {
-  top: 1rem;
-  color: var(--spruce);
-}
-
-.sprite {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-}
-
-.visually-hidden {
-  position: absolute !important;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-delay: 0ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-
-/* Lumen Field — opt-in, scoped to its own canvas, never intercepts portfolio links. */
-.dungeon__extras{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
-.lumen-toggle{display:inline-flex;align-items:center;gap:.45rem;padding:.45rem .7rem;border:1px solid transparent;border-radius:var(--radius-control);background:transparent;color:var(--sage);font-size:var(--text-sm);cursor:pointer}
-.lumen-toggle:hover,.lumen-toggle[aria-expanded="true"]{color:#c6efd8;border-color:#416253}
-.lumen-spark{color:#a7e8ba;text-shadow:0 0 11px #74eaae;font-size:1.13em}
-.lumen-section{padding:0 0 var(--space-section);scroll-margin-top:1rem}
-.lumen{padding:clamp(1rem,3vw,2rem);border:1px solid #354e40;border-radius:18px;background:linear-gradient(140deg,#17251e,#101913);box-shadow:0 14px 45px #060e0a40}
-.lumen__head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:1.25rem}
-.lumen__head>div{min-width:0}
-.lumen__eyebrow{font:700 .72rem var(--font-mono);letter-spacing:.1em;color:#9bccae;margin-bottom:.5rem}
-.lumen h2{color:#e9f4e9;font-size:clamp(1.7rem,4vw,2.7rem);line-height:1.08;letter-spacing:-.03em}
-.lumen h2 span{color:#a7e8ba}
-.lumen__intro{color:var(--sage);font-size:var(--text-sm);margin-top:.55rem;max-width:65ch}
-.lumen__stage{position:relative;overflow:hidden;border:1px solid #334b3d;border-radius:12px;background:#08150f;isolation:isolate}
-.lumen__canvas{display:block;width:100%;height:clamp(280px,38vw,460px);cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-.lumen__canvas:active{cursor:grabbing}
-.lumen__corner{position:absolute;inset:12px 14px auto;display:flex;justify-content:space-between;align-items:center;color:#8ab39a;font:700 .64rem var(--font-mono);letter-spacing:.08em;opacity:.72;pointer-events:none}
-.lumen__corner--bottom{inset:auto 14px 12px}
-.lumen__bar{display:flex;flex-wrap:wrap;gap:.65rem 1rem;align-items:center;justify-content:space-between;margin-top:1rem}
-.lumen__stats{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;color:#97b5a2;font-size:var(--text-sm);font-variant-numeric:tabular-nums}
-.lumen__stats b{font-size:1.1em;color:#e6ffe9}
-.lumen__buttons{display:flex;flex-wrap:wrap;gap:.45rem}
-.lumen button,.lumen-toggle{touch-action:manipulation}
-.lumen__buttons button:disabled{opacity:.42;cursor:default}
-.lumen__help{color:var(--sage);font-size:var(--text-sm);margin-top:1rem;max-width:90ch}
-.lumen__help strong{color:#ccebd5}
-.lumen__status{color:#a7e8ba;font:400 .82rem var(--font-mono);margin-top:.55rem;min-height:1.6em}
-@media(max-width:40rem){.lumen__head{gap:.65rem}.lumen__eyebrow{font-size:.64rem}.lumen__head .button{padding-inline:.65rem}.lumen__canvas{height:310px}.lumen__buttons button{min-height:44px}.lumen__corner{font-size:.58rem}}

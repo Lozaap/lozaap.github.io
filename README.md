@@ -14,20 +14,23 @@ Plain HTML, CSS and JavaScript, with no build step for the portfolio. The option
 ├── css/styles.css      Design: colours, type, layout (tokens at the top)
 ├── data/profile.js     Contact details: email, LinkedIn, university
 ├── data/projects.js    The projects, as a list of objects
-├── js/main.js          Builds the project cards from the data; small interactions
+├── js/main.js          Builds the project cards and handles navigation
 ├── js/dungeon.js       Crypt Run: playable mini-dungeon
-├── js/lumen.js         Lumen Field: opt-in firefly physics
+├── js/vilnius.js       Pixel panorama of Vilnius, drawn once
+├── js/lumen.js         Animated, interactive stars over the skyline
 ├── heirloom/           Original Java game launcher, JAR and MIT license
 └── assets/             Icons, link-preview image and project images
 ```
 
 ### Crypt Run
 
-A small procedural three-floor roguelike inspired by [Heirloom](https://github.com/Lozaap/OOP-Heilroom). Collect a key, battle turn-based enemies, find healing potions and deliberately descend the stairs. Defeat the Crypt Keeper on the final floor to escape. Keyboard and touch controls are supported. Rooms are connected by corridors, and a seeded random generator (mulberry32) makes a layout reproducible.
+From the Heirloom project, choose **Mini game** to open Crypt Run. It’s a three-floor roguelike inspired by [Heirloom](https://github.com/Lozaap/OOP-Heilroom). Collect a key, battle turn-based enemies, find healing potions and deliberately descend the stairs. Defeat the Crypt Keeper on the final floor to escape. Keyboard and touch controls are supported. Rooms are connected by corridors, and a seeded random generator (mulberry32) makes a layout reproducible.
 
-### Lumen Field
+### The sky over Vilnius
 
-An optional canvas experiment: hold and sweep to collect glowing fireflies, release to form an orb, drag or flick orbs into each other and merge them into orbiting constellations. It uses pointer capture only within its canvas, bounded physics objects and reduced-motion support. Closing it or scrolling it off-screen pauses the animation. The portfolio remains usable without activating it.
+The skyline and stars are separate canvases behind the introduction. The city is drawn once, without an image download. The stars respond to pointer movement and touch. Dragging two constellations together turns them into a planet. The moon and the cat also react to taps.
+
+The effect uses passive pointer events and leaves native scrolling, selection and links alone. It caps the number of moving objects and pauses outside the viewport or when the tab is hidden. With reduced motion enabled, the sky stays still and taps change the drawing without animation.
 
 ### The original Heirloom
 
@@ -37,9 +40,9 @@ The [game page](heirloom/index.html) loads the original Java 21/Swing JAR from p
 
 1. Open `data/projects.js` and copy one of the `{ ... }` blocks, including the comma after it.
 2. Paste it where it should appear and change the text and links.
-3. Add a screenshot to `assets/projects/` (1600 x 900 px, `.webp` or `.png`) and set `image` to its path.
+3. Add a 16:9 image to `assets/projects/`. Set `image` and `imageAlt`. The current PNG covers use nearest-neighbour scaling for pixel art. Use WebP for screenshots.
 
-`featured: true` shows a large card with the image; `featured: false` adds a compact row under "More projects".
+`featured: true` shows the image and project links. Setting `featured: false` adds a compact row under "More projects".
 
 ## Run it locally
 
@@ -59,4 +62,4 @@ npx --yes http-server . -p 8080
 
 ## Credits
 
-Fonts: [Fira Sans](https://fonts.google.com/specimen/Fira+Sans) and [Anonymous Pro](https://fonts.google.com/specimen/Anonymous+Pro), both under the SIL Open Font License, served by Google Fonts. Interface icons are based on [Lucide](https://lucide.dev) (ISC license); the GitHub and LinkedIn logos belong to their owners.
+The site serves a Latin subset of [DM Sans](https://fonts.google.com/specimen/DM+Sans) locally, under the [SIL Open Font License](assets/fonts/OFL.txt). Interface icons are based on [Lucide](https://lucide.dev) (ISC license). The GitHub and LinkedIn logos belong to their owners.

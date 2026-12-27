@@ -3,12 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0f1613">
+  <meta name="theme-color" content="#0a0d19">
   <title>Play Heirloom | Miguel Lozano Pinilla</title>
   <meta name="description" content="Play the original Java 21 roguelike or download the game.">
-  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../css/styles.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anonymous+Pro:wght@400;700&amp;family=Fira+Sans:wght@400;500;600;800&amp;display=swap">
+  <link rel="icon" href="../assets/star.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/styles.css?v=vilnius">
   <style>
     .play{max-width:76rem;padding-block:clamp(2rem,7vw,5rem)}
     .play h1{font-size:clamp(2.6rem,6vw,4.7rem);line-height:1.08;letter-spacing:-.03em}
@@ -17,7 +16,7 @@
     .play-actions{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-block:1.4rem}
     .play-frame{background:#121019;border:1px solid var(--lichen);border-radius:var(--radius-frame);overflow:hidden}
     .play-preview{display:grid;place-items:center;min-height:clamp(200px,44vw,420px);text-align:center;position:relative;isolation:isolate;padding:1.5rem}
-    .play-preview::before{content:"";position:absolute;inset:0;background:linear-gradient(125deg,#0f1613ed,#0f1613ae),url('../assets/projects/heirloom.webp') center / cover;z-index:-1}
+    .play-preview::before{content:"";position:absolute;inset:0;background:linear-gradient(125deg,#0a0d19ed,#0a0d19ae),url('../assets/projects/heirloom.webp') center / cover;z-index:-1}
     .play-preview strong{font-size:var(--text-2xl);display:block}
     .play-preview p{color:var(--sage);margin-block:.5rem 1rem}
     .play-frame [data-game-wrap]{overflow:auto;max-width:100%;overscroll-behavior-x:contain}
@@ -41,7 +40,7 @@
   <main class="container play" id="main">
     <p class="eyebrow">01 / ORIGINAL JAVA 21 GAME</p>
     <h1>Heirloom<span style="color:var(--amber)">.</span></h1>
-    <p class="lead">Descend five procedurally generated floors, fight monsters, collect equipment and defeat the Crypt Keeper. This is the original Java/Swing game, not the small portfolio mini-dungeon.</p>
+    <p class="lead">Descend five procedurally generated floors, fight monsters, collect equipment and defeat the Crypt Keeper. This is the original Java game I built with Swing.</p>
     <div class="play-actions">
       <button type="button" class="button button--primary" data-start>Start browser game</button>
       <a class="button" href="heirloom.jar" download>Download Java JAR (70 KB)</a>
@@ -55,7 +54,7 @@
     <div class="play-controls" aria-label="Game controls">
       <span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> move &amp; attack</span><span><kbd>1–9</kbd> use item</span><span><kbd>Space</kbd> wait</span><span><kbd>Enter</kbd> descend</span><span><kbd>R</kbd> restart after game over</span>
     </div>
-    <p class="play-note">Click inside the game to give it keyboard focus. On narrow screens the original fixed-size desktop window can be scrolled horizontally; for touch play use the <a href="../index.html#top">portfolio mini-dungeon</a>.</p>
+    <p class="play-note">Click inside the game to give it keyboard focus. On narrow screens the original fixed-size desktop window can be scrolled horizontally; for touch play use the <a href="../index.html#crypt-run">portfolio mini-dungeon</a>.</p>
     <details><summary>Watch recorded gameplay</summary><img src="gameplay.gif" alt="Recorded gameplay of the original Heirloom Java roguelike" width="1024" height="576" loading="lazy"></details>
     <p class="play-note"><strong>Run locally:</strong> download the JAR above, install Java 21 or later if needed, then open a terminal in your Downloads folder and run <code>java -jar heirloom.jar</code>.</p>
     <p class="play-note">Browser runtime: <a href="https://cheerpj.com/" target="_blank" rel="noopener noreferrer">Built with CheerpJ</a>. Source version <a href="https://github.com/Lozaap/OOP-Heilroom/commit/3afb28f5902d9c7ad5bea5bc6a9757777ca808c0">3afb28f</a> · <a href="LICENSE.txt">MIT license</a>.</p>

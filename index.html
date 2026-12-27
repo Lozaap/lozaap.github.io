@@ -15,7 +15,7 @@
   <meta name="description" content="Fourth-year Computer Engineering student looking for a software engineering internship in Vilnius, from January to June 2027.">
   <meta name="author" content="Miguel Lozano Pinilla">
   <link rel="canonical" href="https://lozaap.github.io/">
-  <meta name="theme-color" content="#0f1613">
+  <meta name="theme-color" content="#0a0d19">
   <meta name="color-scheme" content="dark">
 
   <!-- Preview card when the link is shared on LinkedIn, WhatsApp, Slack... -->
@@ -29,20 +29,18 @@
   <meta property="og:image:alt" content="Miguel Lozano Pinilla, Computer Engineering Student, looking for internships in Vilnius">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="icon" href="assets/favicon.ico" sizes="32x32">
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="icon" href="assets/star.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/star.png">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anonymous+Pro:wght@400;700&family=Fira+Sans:wght@400;500;600;800&display=swap">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preload" as="font" href="assets/fonts/dm-sans-700.woff" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="css/styles.css?v=vilnius">
 
   <script src="data/profile.js" defer></script>
-  <script src="data/projects.js" defer></script>
-  <script src="js/main.js" defer></script>
+  <script src="data/projects.js?v=vilnius" defer></script>
+  <script src="js/main.js?v=vilnius" defer></script>
+  <script src="js/vilnius.js" defer></script>
+  <script src="js/lumen.js?v=vilnius" defer></script>
   <script src="js/dungeon.js" defer></script>
-  <script src="js/lumen.js" defer></script>
 
   <script type="application/ld+json">
   {
@@ -69,55 +67,109 @@
     <symbol id="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
     <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
     <symbol id="icon-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="icon-star" viewBox="0 0 30 30" fill="currentColor"><path d="M13 1h4v6h3v3h3v3h6v4h-6v3h-3v3h-3v6h-4v-6h-3v-3H7v-3H1v-4h6v-3h3V7h3z"/><path fill="#fff5c3" d="M14 9h2v4h2v1h3v2h-4v2h-1v3h-2v-4h-2v-1H9v-2h4v-2h1z"/></symbol>
+    <symbol id="icon-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 20 20" fill="currentColor"><path d="M5 3.8q0-1.6 1.5-.8L17 9q1.5 1 0 2L6.5 17q-1.5.8-1.5-.8Z"/></symbol>
   </svg>
 
   <header class="site-header" data-header>
     <div class="container site-header__inner">
-      <a class="site-header__name" href="#top">Miguel Lozano<span class="site-header__surname"> Pinilla</span></a>
+      <a class="brand" href="#top" aria-label="Miguel Lozano Pinilla, home">
+        <svg aria-hidden="true"><use href="#icon-star"></use></svg>
+        <span>Miguel Lozano</span>
+      </a>
       <nav aria-label="Main">
         <ul class="nav">
           <li><a href="#projects">Projects</a></li>
           <li><a href="#about">About</a></li>
           <li><a href="#contact">Contact</a></li>
+          <li><a class="cv-link" href="assets/cv.pdf" target="_blank" rel="noopener" aria-label="View CV (PDF)"><span>View </span>CV<svg class="icon diagonal" aria-hidden="true"><use href="#icon-arrow"></use></svg></a></li>
         </ul>
       </nav>
     </div>
   </header>
 
   <main id="main">
-
-    <!-- Hero ============================================================ -->
     <section class="hero" id="top" aria-labelledby="hero-title">
-      <div class="container hero__grid">
-        <div class="hero__text">
-          <h1 class="hero__name" id="hero-title">Miguel Lozano Pinilla</h1>
-          <p class="hero__role">
-            <span class="hero__role-part">Computer Engineering Student</span><span class="hero__divider" aria-hidden="true">|</span><span class="hero__role-part">Looking for Internships in Vilnius</span>
-          </p>
-          <p class="hero__status"><span class="status-dot" aria-hidden="true"></span>Available from January to June 2027</p>
-          <p class="hero__pitch">I’m interested in software development and testing. My projects include InternTrack, a Flask web app, Heirloom, a Java&nbsp;21 roguelike, and a WordPress website for a real client. I’m looking to contribute to a software team and learn from engineers in Vilnius.</p>
-          <div class="hero__actions">
-            <!-- Email and LinkedIn appear when you fill them in data/profile.js -->
-            <a class="button button--primary" href="#contact" data-profile="email" hidden>
-              <svg class="icon" aria-hidden="true"><use href="#icon-mail"></use></svg>Email me
-            </a>
-            <a class="button" href="https://github.com/Lozaap" target="_blank" rel="noopener noreferrer" data-github-button>
-              <svg class="icon" aria-hidden="true"><use href="#icon-github"></use></svg>GitHub
-            </a>
-            <a class="button" href="#contact" target="_blank" rel="noopener noreferrer" data-profile="linkedin" hidden>
-              <svg class="icon" aria-hidden="true"><use href="#icon-linkedin"></use></svg>LinkedIn
-            </a>
-            <!-- Public-safe CV for portfolio preview; review before publishing. -->
-            <a class="button" href="assets/cv.pdf" target="_blank" rel="noopener">
-              <svg class="icon" aria-hidden="true"><use href="#icon-file"></use></svg>CV (PDF)
-            </a>
+      <div class="night" aria-hidden="true">
+        <canvas class="panorama" width="900" height="310" data-vilnius></canvas>
+        <canvas class="stars" data-sky></canvas>
+      </div>
+      <div class="container hero__inner">
+        <div class="intro">
+          <p class="availability"><i aria-hidden="true"></i>Open to internships <span>·</span> Jan – Jun 2027</p>
+          <h1 id="hero-title">Hi, I’m <span>Miguel<svg viewBox="0 0 290 22" preserveAspectRatio="none" aria-hidden="true"><path d="M3 17Q108 -2 224 6T284 15" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></span>.</h1>
+          <p class="hero__pitch">I’m a Computer Engineering student from Spain, currently on Erasmus in Vilnius. I build web apps in Python and games in Java.</p>
+          <div class="actions">
+            <a class="button button--primary" href="#projects">View projects <svg class="icon down" aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
+            <a class="social" aria-label="GitHub" href="https://github.com/Lozaap" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#icon-github"></use></svg>GitHub</a>
+            <a class="social" aria-label="LinkedIn" href="#contact" target="_blank" rel="noopener noreferrer" data-profile="linkedin" hidden><svg class="icon" aria-hidden="true"><use href="#icon-linkedin"></use></svg>LinkedIn</a>
           </div>
         </div>
+        <p class="location"><svg class="icon" aria-hidden="true"><use href="#icon-pin"></use></svg>Vilnius, Lithuania <time data-time></time></p>
+      </div>
+    </section>
 
-        <!-- The playable mini-dungeon. The original Java game has its own page. -->
+    <section class="container section work" id="projects" aria-labelledby="projects-title">
+      <h2 id="projects-title">Selected projects</h2>
+      <div class="projects" data-projects></div>
+      <noscript>
+        <p><a href="heirloom/index.html">Play Heirloom</a> · <a href="interntrack.html">Read about InternTrack</a> · <a href="https://offroadalbacete.com/">Off-Road Albacete</a></p>
+      </noscript>
+    </section>
+
+    <section class="container section about" id="about" aria-labelledby="about-title">
+      <div class="prose">
+        <h2 id="about-title">A bit about me</h2>
+        <p>I’m Miguel Lozano Pinilla. I’m a fourth-year student<span data-profile="university" hidden> at the <span data-profile="university-name"></span></span> on an Erasmus exchange in Lithuania.</p>
+        <p>I like games enough to spend my free time building one. With Heirloom, I got just as interested in a question behind the scenes. If I change how a monster moves, can the player still make it to the last floor?</p>
+        <p>That’s what draws me to backend development and testing. I like working out how small decisions in the code change what happens on screen.</p>
+      </div>
+      <dl class="facts">
+        <div><dt>Languages I code in</dt><dd>Java, Python, JavaScript and PHP</dd></div>
+        <div><dt>Tools I use</dt><dd>Flask, SQLite, JUnit 5, Maven, Git, UML and WordPress</dd></div>
+        <div><dt>Languages I speak</dt><dd>Spanish (native), English (B2.2) and basic French</dd></div>
+      </dl>
+    </section>
+
+    <section class="container section contact" id="contact" aria-labelledby="contact-title">
+      <div>
+        <h2 id="contact-title">Let’s talk.</h2>
+        <p>Looking for a software engineering intern? I’m available in Vilnius from January to 30 June 2027.</p>
+      </div>
+      <div>
+        <div class="actions">
+          <a class="button button--primary" href="#contact" target="_blank" rel="noopener noreferrer" data-profile="linkedin" hidden><svg class="icon" aria-hidden="true"><use href="#icon-linkedin"></use></svg>Message me on LinkedIn<svg class="icon diagonal" aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
+          <a class="social" href="assets/cv.pdf" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#icon-file"></use></svg>View CV</a>
+        </div>
+        <noscript><a href="https://www.linkedin.com/in/miguel-lozano-017a61434/">LinkedIn</a></noscript>
+          <div class="contact__email" data-profile="email-block" hidden>
+            <a class="contact__address" href="#contact" data-profile="email-link" data-copy-source></a>
+            <button class="button button--small" type="button" data-copy="">
+              <svg class="icon" aria-hidden="true"><use href="#icon-copy"></use></svg><span data-copy-label>Copy</span>
+            </button>
+          </div>
+        <p class="visually-hidden" aria-live="polite" data-copy-status></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <p>&copy; <span data-year>2026</span> Miguel Lozano Pinilla</p>
+      <a href="https://github.com/Lozaap/lozaap.github.io" target="_blank" rel="noopener noreferrer">Site source ↗</a>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <dialog id="crypt-run" aria-labelledby="crypt-title">
+    <div class="dialog-header">
+      <h2 id="crypt-title">Crypt Run</h2>
+      <form method="dialog"><button type="submit" class="close" aria-label="Close mini game">×</button></form>
+    </div>
         <figure class="dungeon" data-dungeon>
-          <div class="dungeon__heading"><strong>CRYPT RUN</strong><span>MINI HEIRLOOM</span></div>
-          <div class="dungeon__screen" data-dungeon-screen tabindex="0" role="application"
+          <div class="dungeon__screen" data-dungeon-screen tabindex="0" autofocus role="application"
                aria-label="Mini dungeon game" aria-describedby="dungeon-help">
             <svg class="dungeon__map" data-dungeon-map aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"></svg>
           </div>
@@ -136,119 +188,10 @@
             </div>
             <p id="dungeon-help">Move with WASD, arrows, or tap a neighbouring tile. Walk into monsters to attack. Collect the key <code>k</code> and stand on stairs <code>&gt;</code>, then press Enter. Potions <code>+</code> restore health.</p>
             <div class="dungeon__extras">
-              <a class="button button--small dungeon__play" href="heirloom/index.html">Play the original Heirloom →</a>
-              <button type="button" class="lumen-toggle" aria-expanded="false" aria-controls="lumen-field" data-lumen-toggle><span aria-hidden="true" class="lumen-spark">✦</span> Catch the lights</button>
+              <a class="button button--small" href="heirloom/index.html">Play the original Heirloom →</a>
             </div>
           </figcaption>
         </figure>
-      </div>
-    </section>
-
-    <!-- Optional, self-contained interactive playground. No page-wide pointer capture. -->
-    <section class="lumen-section" id="lumen-field" data-lumen hidden aria-labelledby="lumen-title">
-      <div class="container">
-        <div class="lumen">
-          <div class="lumen__head">
-            <div><p class="lumen__eyebrow"><span aria-hidden="true">✦</span> SMALL EXPERIMENT / 02</p><h2 id="lumen-title">Lumen Field<span>.</span></h2><p class="lumen__intro">An interactive pocket of light. Collect the fireflies, shape them into orbs, and build your own constellations.</p></div>
-            <button type="button" class="button button--small" data-lumen-close aria-label="Close Lumen Field">Close <span aria-hidden="true">×</span></button>
-          </div>
-          <div class="lumen__stage">
-            <canvas class="lumen__canvas" data-lumen-canvas tabindex="0" aria-label="Interactive firefly field" aria-describedby="lumen-help"></canvas>
-            <div class="lumen__corner" aria-hidden="true"><span>LIVE FIELD</span><span>✦</span></div>
-            <div class="lumen__corner lumen__corner--bottom" aria-hidden="true"><span>CONSERVE THE LIGHT</span><span>02 / LUMEN</span></div>
-          </div>
-          <div class="lumen__bar">
-            <p class="lumen__stats" data-lumen-stats><span><b>0</b> orbs</span><span><b>0</b> constellations</span><span><b>0</b> lights gathered</span></p>
-            <div class="lumen__buttons" aria-label="Alternative controls">
-              <button type="button" class="button button--small" data-lumen-gather>Gather light</button>
-              <button type="button" class="button button--small" data-lumen-merge disabled>Merge pair</button>
-              <button type="button" class="button button--small" data-lumen-reset>Clear field</button>
-            </div>
-          </div>
-          <p id="lumen-help" class="lumen__help"><strong>Hold and sweep</strong> through the fireflies, then release to create an orb. Drag an orb to move it, flick to launch it, or collide two orbs to create a living constellation. You can also use the buttons.</p>
-          <p class="lumen__status" data-lumen-status role="status" aria-live="polite">A quiet field, waiting for you.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Projects: the cards are built from data/projects.js ============== -->
-    <section class="section" id="projects" aria-labelledby="projects-title">
-      <div class="container section__grid">
-        <h2 class="section__title" id="projects-title">Projects</h2>
-        <div class="section__body">
-          <div class="projects" data-projects></div>
-          <noscript>
-            <p class="projects__more">My projects need JavaScript to show here. You can also see them on <a href="https://github.com/Lozaap">my GitHub profile</a>.</p>
-          </noscript>
-          <p class="projects__more">More of my code, including work in progress, is on <a href="https://github.com/Lozaap" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- About ============================================================ -->
-    <section class="section" id="about" aria-labelledby="about-title">
-      <div class="container section__grid">
-        <h2 class="section__title" id="about-title">About</h2>
-        <div class="section__body about">
-          <div class="prose">
-            <p>I'm Miguel, a fourth-year Computer Engineering student<span data-profile="university" hidden> at <span data-profile="university-name"></span></span>, currently on Erasmus in Vilnius, Lithuania. I’m interested in building software, understanding how it works, and verifying that it behaves as expected.</p>
-            <p>My portfolio includes a WordPress site for Club Deportivo Off-Road de Albacete, Java object-oriented programming with Heirloom, and InternTrack, an academic Flask project documented with UML and a software testing plan. InternTrack was produced with AI assistance; its coursework report records functional test results.</p>
-            <p>I'm available for an internship in Vilnius from January through 30 June 2027. I’m particularly interested in software engineering, backend development and quality engineering, and ready to learn your stack.</p>
-          </div>
-          <dl class="facts">
-            <div>
-              <dt>Education</dt>
-              <dd>Bachelor's degree in Computer Engineering<span data-profile="university" hidden>, <span data-profile="university-name"></span></span>. Fourth year, currently on Erasmus in Vilnius.</dd>
-            </div>
-            <div>
-              <dt>Programming</dt>
-              <dd>Java 21, Python and Flask (coursework), JavaScript, PHP, HTML, CSS</dd>
-            </div>
-            <div>
-              <dt>Tools</dt>
-              <dd>Git and GitHub, Maven, JUnit 5, SQLite, UML, WordPress</dd>
-            </div>
-            <div>
-              <dt>Languages</dt>
-              <dd>Spanish (native), English (B2.2 certificate), French (basic)</dd>
-            </div>
-          </dl>
-        </div>
-      </div>
-    </section>
-
-    <!-- Contact ========================================================== -->
-    <section class="section" id="contact" aria-labelledby="contact-title">
-      <div class="container section__grid">
-        <h2 class="section__title" id="contact-title">Contact</h2>
-        <div class="section__body">
-          <p class="contact__lead">Hiring an intern in Vilnius? Let's talk.</p>
-          <p class="contact__text" data-contact-text>Explore my public code on GitHub.</p>
-          <div class="contact__email" data-profile="email-block" hidden>
-            <a class="contact__address" href="#contact" data-profile="email-link" data-copy-source></a>
-            <button class="button button--small" type="button" data-copy="">
-              <svg class="icon" aria-hidden="true"><use href="#icon-copy"></use></svg><span data-copy-label>Copy</span>
-            </button>
-          </div>
-          <p class="contact__links">
-            <a class="button button--small" href="#contact" target="_blank" rel="noopener noreferrer" data-profile="linkedin" hidden>
-              <svg class="icon" aria-hidden="true"><use href="#icon-linkedin"></use></svg>LinkedIn
-            </a>
-            <a class="button button--small" href="https://github.com/Lozaap" target="_blank" rel="noopener noreferrer">
-              <svg class="icon" aria-hidden="true"><use href="#icon-github"></use></svg>GitHub
-            </a>
-          </p>
-          <p class="visually-hidden" aria-live="polite" data-copy-status></p>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container site-footer__inner">
-      <p>&copy; <span data-year>2026</span> Miguel Lozano Pinilla</p>
-      <p>Written by hand in HTML, CSS and JavaScript. <a href="https://github.com/Lozaap/lozaap.github.io" target="_blank" rel="noopener noreferrer">See the code</a></p>
-    </div>
-  </footer>
+  </dialog>
 </body>
 </html>
