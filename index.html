@@ -29,17 +29,17 @@
   <meta property="og:image:alt" content="Miguel Lozano Pinilla, Computer Engineering Student, looking for internships in Vilnius">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="icon" href="assets/star.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/hood.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/star.png">
 
   <link rel="preload" as="font" href="assets/fonts/dm-sans-700.woff" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=vilnius">
+  <link rel="stylesheet" href="css/styles.css?v=neris">
 
   <script src="data/profile.js" defer></script>
-  <script src="data/projects.js?v=vilnius" defer></script>
+  <script src="data/projects.js?v=neris" defer></script>
   <script src="js/main.js?v=vilnius" defer></script>
   <script src="js/vilnius.js" defer></script>
-  <script src="js/lumen.js?v=vilnius" defer></script>
+  <script src="js/lumen.js?v=neris" defer></script>
   <script src="js/dungeon.js" defer></script>
 
   <script type="application/ld+json">
@@ -68,7 +68,6 @@
     <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
     <symbol id="icon-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
     <symbol id="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
-    <symbol id="icon-star" viewBox="0 0 30 30" fill="currentColor"><path d="M13 1h4v6h3v3h3v3h6v4h-6v3h-3v3h-3v6h-4v-6h-3v-3H7v-3H1v-4h6v-3h3V7h3z"/><path fill="#fff5c3" d="M14 9h2v4h2v1h3v2h-4v2h-1v3h-2v-4h-2v-1H9v-2h4v-2h1z"/></symbol>
     <symbol id="icon-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
     <symbol id="icon-play" viewBox="0 0 20 20" fill="currentColor"><path d="M5 3.8q0-1.6 1.5-.8L17 9q1.5 1 0 2L6.5 17q-1.5.8-1.5-.8Z"/></symbol>
   </svg>
@@ -76,7 +75,7 @@
   <header class="site-header" data-header>
     <div class="container site-header__inner">
       <a class="brand" href="#top" aria-label="Miguel Lozano Pinilla, home">
-        <svg aria-hidden="true"><use href="#icon-star"></use></svg>
+        <img src="assets/hood.svg" width="38" height="38" alt="">
         <span>Miguel Lozano</span>
       </a>
       <nav aria-label="Main">
@@ -94,25 +93,34 @@
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="night" aria-hidden="true">
         <canvas class="panorama" width="900" height="310" data-vilnius></canvas>
-        <canvas class="stars" data-sky></canvas>
       </div>
       <div class="container hero__inner">
         <div class="intro">
           <p class="availability"><i aria-hidden="true"></i>Open to internships <span>·</span> Jan – Jun 2027</p>
-          <h1 id="hero-title">Hi, I’m <span>Miguel<svg viewBox="0 0 290 22" preserveAspectRatio="none" aria-hidden="true"><path d="M3 17Q108 -2 224 6T284 15" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></span>.</h1>
-          <p class="hero__pitch">I’m a Computer Engineering student from Spain, currently on Erasmus in Vilnius. I build web apps in Python and games in Java.</p>
+          <h1 id="hero-title">Hola, I’m <span class="signature"><span class="visually-hidden">Miguel</span>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 329 130" fill="none" stroke="currentColor" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
+              <g transform="translate(-2,6) rotate(-3 10 90)">
+                <path d="M8 86C13 66 20 24 26 13C30 6 35 33 40 56L44 76C57 47 76 10 81 10C84 13 71 70 80 85"/>
+                <path transform="translate(5)" d="M106 47C103 59 94 94 111 80L125 66M110 25l1 -3"/>
+                <path transform="translate(10)" d="M156 51C143 30 110 67 124 81C135 91 151 64 158 45C153 85 143 122 127 119C110 116 141 93 171 78" />
+                <path transform="translate(10)" d="M183 46C172 85 182 103 211 47C207 67 203 103 228 68"/>
+                <path transform="translate(10)" d="M228 70C252 67 264 45 248 45C226 44 212 104 259 77C281 65 298 13 287 13C276 13 250 120 310 66"/>
+              </g>
+            </svg>
+          </span></h1>
+          <p class="hero__pitch">I’m a Computer Engineering student from Spain, spending my Erasmus year in Vilnius. I like making games almost as much as playing them.</p>
           <div class="actions">
-            <a class="button button--primary" href="#projects">View projects <svg class="icon down" aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
+            <a class="button button--primary" href="#projects">My projects <svg class="icon down" aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
             <a class="social" aria-label="GitHub" href="https://github.com/Lozaap" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#icon-github"></use></svg>GitHub</a>
             <a class="social" aria-label="LinkedIn" href="#contact" target="_blank" rel="noopener noreferrer" data-profile="linkedin" hidden><svg class="icon" aria-hidden="true"><use href="#icon-linkedin"></use></svg>LinkedIn</a>
           </div>
         </div>
-        <p class="location"><svg class="icon" aria-hidden="true"><use href="#icon-pin"></use></svg>Vilnius, Lithuania <time data-time></time></p>
+        <p class="location"><svg class="icon" aria-hidden="true"><use href="#icon-pin"></use></svg>Vilnius <time data-time></time></p>
       </div>
     </section>
 
     <section class="container section work" id="projects" aria-labelledby="projects-title">
-      <h2 id="projects-title">Selected projects</h2>
+      <h2 id="projects-title">Things I’ve built</h2>
       <div class="projects" data-projects></div>
       <noscript>
         <p><a href="heirloom/index.html">Play Heirloom</a> · <a href="interntrack.html">Read about InternTrack</a> · <a href="https://offroadalbacete.com/">Off-Road Albacete</a></p>
@@ -121,26 +129,25 @@
 
     <section class="container section about" id="about" aria-labelledby="about-title">
       <div class="prose">
-        <h2 id="about-title">A bit about me</h2>
-        <p>I’m Miguel Lozano Pinilla. I’m a fourth-year student<span data-profile="university" hidden> at the <span data-profile="university-name"></span></span> on an Erasmus exchange in Lithuania.</p>
-        <p>I like games enough to spend my free time building one. With Heirloom, I got just as interested in a question behind the scenes. If I change how a monster moves, can the player still make it to the last floor?</p>
-        <p>That’s what draws me to backend development and testing. I like working out how small decisions in the code change what happens on screen.</p>
+        <h2 id="about-title">A little about me</h2>
+        <p>I’ve spent summers working in water sports and at a marina in Sitges, Spain. I study<span data-profile="university" hidden> at the <span data-profile="university-name"></span></span> and I’m spending my fourth year at Vilniaus Kolegija in Lithuania.</p>
+        <p>Games got me interested in testing. If I change how a monster moves, can the player still reach the stairs? In Heirloom, I separated the game rules from the graphics so I can run 41 unit tests without opening a game window.</p>
       </div>
       <dl class="facts">
-        <div><dt>Languages I code in</dt><dd>Java, Python, JavaScript and PHP</dd></div>
-        <div><dt>Tools I use</dt><dd>Flask, SQLite, JUnit 5, Maven, Git, UML and WordPress</dd></div>
-        <div><dt>Languages I speak</dt><dd>Spanish (native), English (B2.2) and basic French</dd></div>
+        <div><dt>Programming</dt><dd>Java, Python, JavaScript and PHP</dd></div>
+        <div><dt>Tools and frameworks</dt><dd>Flask, SQLite, JUnit 5, Maven, Git, UML and WordPress</dd></div>
+        <div><dt>Languages</dt><dd>Spanish (native), English (B2.2) and basic French</dd></div>
       </dl>
     </section>
 
     <section class="container section contact" id="contact" aria-labelledby="contact-title">
       <div>
-        <h2 id="contact-title">Let’s talk.</h2>
-        <p>Looking for a software engineering intern? I’m available in Vilnius from January to 30 June 2027.</p>
+        <h2 id="contact-title">Get in touch</h2>
+        <p>I’m looking for a software development or QA internship in Vilnius. I’m here until 30 June 2027 and I’m open to short placements alongside my classes.</p>
       </div>
       <div>
         <div class="actions">
-          <a class="button button--primary" href="#contact" target="_blank" rel="noopener noreferrer" data-profile="linkedin" hidden><svg class="icon" aria-hidden="true"><use href="#icon-linkedin"></use></svg>Message me on LinkedIn<svg class="icon diagonal" aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
+          <a class="button button--primary" href="#contact" target="_blank" rel="noopener noreferrer" data-profile="linkedin" hidden><svg class="icon" aria-hidden="true"><use href="#icon-linkedin"></use></svg>Say hello on LinkedIn<svg class="icon diagonal" aria-hidden="true"><use href="#icon-arrow"></use></svg></a>
           <a class="social" href="assets/cv.pdf" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#icon-file"></use></svg>View CV</a>
         </div>
         <noscript><a href="https://www.linkedin.com/in/miguel-lozano-017a61434/">LinkedIn</a></noscript>

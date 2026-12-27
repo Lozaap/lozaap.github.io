@@ -16,8 +16,8 @@ Plain HTML, CSS and JavaScript, with no build step for the portfolio. The option
 ├── data/projects.js    The projects, as a list of objects
 ├── js/main.js          Builds the project cards and handles navigation
 ├── js/dungeon.js       Crypt Run: playable mini-dungeon
-├── js/vilnius.js       Pixel panorama of Vilnius, drawn once
-├── js/lumen.js         Animated, interactive stars over the skyline
+├── js/vilnius.js       Static Vilnius panorama and crescent moon
+├── js/lumen.js         A small constellation effect on the same canvas
 ├── heirloom/           Original Java game launcher, JAR and MIT license
 └── assets/             Icons, link-preview image and project images
 ```
@@ -28,9 +28,9 @@ From the Heirloom project, choose **Mini game** to open Crypt Run. It’s a thre
 
 ### The sky over Vilnius
 
-The skyline and stars are separate canvases behind the introduction. The city is drawn once, without an image download. The stars respond to pointer movement and touch. Dragging two constellations together turns them into a planet. The moon and the cat also react to taps.
+The city and the stars share one canvas. The artwork is still at rest. Only the small stretch of sky next to the moon responds. Linger over a cluster or tap to reveal a constellation. Bring two together, or tap again with both visible, to form a ringed planet. The first pair is a nod to summers in Sitges and the cat on the riverbank in Vilnius.
 
-The effect uses passive pointer events and leaves native scrolling, selection and links alone. It caps the number of moving objects and pauses outside the viewport or when the tab is hidden. With reduced motion enabled, the sky stays still and taps change the drawing without animation.
+Pointer coordinates are mapped to the original 900 × 310 artwork, so the active area follows the skyline on narrow screens. Passive events leave scrolling, selections and links alone. Only the sky patch is redrawn. With reduced motion enabled, taps switch between still drawings.
 
 ### The original Heirloom
 
